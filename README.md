@@ -26,6 +26,8 @@
 ## 🧭 技能目录
 
 ### 🎨 1. 创意与多媒体生产
+* **[lzl-canvas](skills/lzl-canvas/SKILL.md)** — **跨宿主织光表现主义艺术作图 Skill**
+  将任意题材或参考图转译为「惊艳但又基于现实」的馆藏级表现主义画作：全画布（含天空、云雾、水面与光晕）采用密集流动的织光厚涂笔触与高反差纯色并置，严格禁用蓝黄漩涡等《星空》贴图套路；支持厚涂油画、刮刀油画、表现主义厚水粉与肌理粉彩，并自动路由调用 Antigravity / Codex / Claude Code 等宿主原生生图能力（详见 [使用说明与样图](skills/lzl-canvas/README.md)）。
 * **[anything2video](https://github.com/solplum/anything2video)** — **代码驱动自动化视频生成引擎**
   输入主题或产品文案，自动编排分镜结构、配音旁白与 Remotion 动画，输出 1080P 高质感讲解视频。
 * **[glassify](https://github.com/solplum/glassify)** — **前端界面毛玻璃化改造 Skill**
@@ -82,7 +84,7 @@
 项目内技能适配遵循通用 `SKILL.md` 规范的 Agent 环境（如 Claude Code、Codex、ZCode 等）。
 
 ### 单技能引入
-本仓库内的 `lzl-advisor`、`lzl-refactor`、`lzl-testplan`、`lzl-private` 和 `lzl-dream` 可独立使用：将 `skills/` 下对应的完整技能文件夹（含脚本和引用文档，如有）放入所用 Agent 支持的技能目录，不要只复制 `SKILL.md`。详情可参阅 [lzl-dream 使用说明](skills/lzl-dream/README.md)。
+本仓库内的 `lzl-canvas`、`lzl-advisor`、`lzl-refactor`、`lzl-testplan`、`lzl-private` 和 `lzl-dream` 可独立使用：将 `skills/` 下对应的完整技能文件夹（含脚本和引用文档，如有）放入所用 Agent 支持的技能目录，不要只复制 `SKILL.md`。详情可参阅 [lzl-canvas 使用说明](skills/lzl-canvas/README.md) 或 [lzl-dream 使用说明](skills/lzl-dream/README.md)。
 
 使用 `lzl-private` 时告诉 Agent：
 
