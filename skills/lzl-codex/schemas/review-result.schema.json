@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CodexSubagentReviewResult",
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["approve", "request_changes", "needs_discussion", "blocked"]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "correctness",
+              "concurrency",
+              "security",
+              "regression",
+              "performance",
+              "contract_violation",
+              "maintainability",
+              "other"
+            ]
+          },
+          "location": { "type": "string" },
+          "claim": { "type": "string" },
+          "trigger_scenario": { "type": "string" },
+          "impact": { "type": "string" },
+          "suggested_fix": { "type": "string" },
+          "confidence": {
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          },
+          "evidence": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "severity",
+          "category",
+          "location",
+          "claim",
+          "trigger_scenario",
+          "impact",
+          "suggested_fix",
+          "confidence",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "missing_context": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "verified_checks": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "required": [
+    "verdict",
+    "summary",
+    "findings",
+    "missing_context",
+    "verified_checks"
+  ],
+  "additionalProperties": false
+}

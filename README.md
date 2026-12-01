@@ -36,6 +36,8 @@
 ---
 
 ### 💼 2. 工程质量与工作流
+* **[lzl-codex](skills/lzl-codex/SKILL.md)** — **Codex CLI 特种子代理调度与主会话裁决协议**
+  仅在显式调用时，将本机 `codex-cli`（`gpt-6.2-astra` / `gpt-6.2-sol`）调度为主会话（Gemini 4 Neon / Carbon 等）的跨家族子代理：按任务动态切 `read-only` / `workspace-write`（Git 仓库写代码默认 `--worktree` 隔离并导出 patch）、显式下发效果拉满档位且不静默继承 `ultra`，并强制主会话对审查意见与代码 diff 逐条实码裁决、拦截假阳性与过度工程化（详见 [使用说明](skills/lzl-codex/README.md)）。
 * **[lzl-advisor](skills/lzl-advisor/SKILL.md)** — **项目决策与职责边界顾问**
   按公司／个人项目、阶段与实际使用情况，权衡交付要求、后续风险、总成本和责任边界，给出明确的处理建议。仅做评估，不编写实现代码。
 * **[lzl-refactor](skills/lzl-refactor/SKILL.md)** — **结构诊断与架构方案**
@@ -84,7 +86,7 @@
 项目内技能适配遵循通用 `SKILL.md` 规范的 Agent 环境（如 Claude Code、Codex、ZCode 等）。
 
 ### 单技能引入
-本仓库内的 `lzl-canvas`、`lzl-advisor`、`lzl-refactor`、`lzl-testplan`、`lzl-private` 和 `lzl-dream` 可独立使用：将 `skills/` 下对应的完整技能文件夹（含脚本和引用文档，如有）放入所用 Agent 支持的技能目录，不要只复制 `SKILL.md`。详情可参阅 [lzl-canvas 使用说明](skills/lzl-canvas/README.md) 或 [lzl-dream 使用说明](skills/lzl-dream/README.md)。
+本仓库内的 `lzl-canvas`、`lzl-codex`、`lzl-advisor`、`lzl-refactor`、`lzl-testplan`、`lzl-private` 和 `lzl-dream` 可独立使用：将 `skills/` 下对应的完整技能文件夹（含脚本和引用文档，如有）放入所用 Agent 支持的技能目录，不要只复制 `SKILL.md`。详情可参阅 [lzl-canvas 使用说明](skills/lzl-canvas/README.md)、[lzl-codex 使用说明](skills/lzl-codex/README.md) 或 [lzl-dream 使用说明](skills/lzl-dream/README.md)。
 
 使用 `lzl-private` 时告诉 Agent：
 
