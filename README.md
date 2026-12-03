@@ -36,8 +36,8 @@
 ---
 
 ### 💼 2. 工程质量与工作流
-* **[lzl-codex](skills/lzl-codex/SKILL.md)** — **Codex CLI 特种子代理调度与主会话裁决协议**
-  仅在显式调用时，将本机 `codex-cli`（`gpt-6.2-astra` / `gpt-6.2-sol`）调度为主会话（Gemini 4 Neon / Carbon 等）的跨家族子代理：按任务动态切 `read-only` / `workspace-write`（Git 仓库写代码默认 `--worktree` 隔离并导出 patch）、显式下发效果拉满档位且不静默继承 `ultra`，并强制主会话对审查意见与代码 diff 逐条实码裁决、拦截假阳性与过度工程化（详见 [使用说明](skills/lzl-codex/README.md)）。
+* **[lzl-codex](skills/lzl-codex/SKILL.md)** — **Codex CLI 特种子代理调度与二审证伪裁决协议**
+  仅在显式调用时，将本机 `codex-cli`（`gpt-6.2-astra` / `gpt-6.2-sol`）调度为主会话（Gemini 4 Neon / Carbon 等）的跨家族子代理：按任务动态切 `read-only` / `workspace-write`（Git 仓库写代码默认 `--worktree` 隔离并导出 patch）、显式下发效果拉满档位且不静默继承 `ultra`；通过结构化自证 Schema（`assumptions` / `disproof_attempted` / `unverified_concerns`）、脚本确定性预审（`pre_audit` 核验行号与 diff 范围）及控辩分离双轨二审（先证伪再立项），专门筛除“不是问题的问题”，只解决经实证真正有价值的缺陷（详见 [使用说明](skills/lzl-codex/README.md)）。
 * **[lzl-advisor](skills/lzl-advisor/SKILL.md)** — **项目决策与职责边界顾问**
   按公司／个人项目、阶段与实际使用情况，权衡交付要求、后续风险、总成本和责任边界，给出明确的处理建议。仅做评估，不编写实现代码。
 * **[lzl-refactor](skills/lzl-refactor/SKILL.md)** — **结构诊断与架构方案**

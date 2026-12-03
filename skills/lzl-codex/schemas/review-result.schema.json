@@ -28,12 +28,11 @@
               "security",
               "regression",
               "performance",
-              "contract_violation",
-              "maintainability",
-              "other"
+              "contract_violation"
             ]
           },
           "location": { "type": "string" },
+          "introduced_by_change": { "type": "boolean" },
           "claim": { "type": "string" },
           "trigger_scenario": { "type": "string" },
           "impact": { "type": "string" },
@@ -42,20 +41,46 @@
             "type": "string",
             "enum": ["high", "medium", "low"]
           },
-          "evidence": { "type": "string" }
+          "evidence_type": {
+            "type": "string",
+            "enum": ["executed_repro", "static_code_trace", "inference"]
+          },
+          "evidence": { "type": "string" },
+          "assumptions": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "disproof_attempted": { "type": "string" }
         },
         "required": [
           "id",
           "severity",
           "category",
           "location",
+          "introduced_by_change",
           "claim",
           "trigger_scenario",
           "impact",
           "suggested_fix",
           "confidence",
-          "evidence"
+          "evidence_type",
+          "evidence",
+          "assumptions",
+          "disproof_attempted"
         ],
+        "additionalProperties": false
+      }
+    },
+    "unverified_concerns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "location": { "type": "string" },
+          "concern": { "type": "string" },
+          "missing_evidence": { "type": "string" }
+        },
+        "required": ["location", "concern", "missing_evidence"],
         "additionalProperties": false
       }
     },
@@ -72,6 +97,7 @@
     "verdict",
     "summary",
     "findings",
+    "unverified_concerns",
     "missing_context",
     "verified_checks"
   ],

@@ -1,7 +1,7 @@
 # lzl-codex
 
-> **Cross-Family Codex CLI Subagent Orchestration & Main-Agent Critical Triage.**
-> 将本机 `codex-cli`（`gpt-6.2-astra` / `gpt-6.2-sol`）调度为主会话（Gemini 4 Neon / Carbon 等）的特种子代理：按任务动态切换只读/可写沙箱、效果拉满但绝不静默继承 `ultra`、写入默认 Git `--worktree` 隔离，并强制执行**主会话批判性裁决门禁**，只解决真正有价值的问题。
+> **Cross-Family Codex CLI Subagent Orchestration & Falsification-First Second Review.**
+> 将本机 `codex-cli`（`gpt-6.2-astra` / `gpt-6.2-sol`）调度为主会话（Gemini 4 Neon / Carbon 等）的特种子代理：按任务动态切换只读/可写沙箱、效果拉满但绝不静默继承 `ultra`、写入默认 Git `--worktree` 隔离，并通过**结构化自证 Schema + 脚本确定性预审（`pre_audit`）+ 控辩分离二审证伪门禁**专门审核 Codex 审出来的问题，只解决真正有价值的问题。
 
 ---
 
@@ -17,10 +17,11 @@
    - `review` / `diagnose` → 强制 `-s read-only`。
    - `write` → `-s workspace-write`，Git 仓库自动启用 `--worktree` 隔离并导出 `worktree.patch`，避免污染主工作区；仅在需基于未提交改动续写时显式传 `--in-place`；非 Git 目录未传 `--in-place` 直接 Fail-Fast。
    - `resume` → 自动从本地 session rollout 继承原会话 `model`、`effort`（不静默继承 `ultra`）、`sandbox_mode`（`write` 会话打回返工自动透传 `workspace-write`）与 `worktree_path`，返工后自动更新 `worktree.patch`。
-4. **★ 主会话批判性裁决门禁（绝不照单全收）**
-   - 对 Codex 审查结果的每一条 `path:line`，主会话必须亲自实码核验并打上四档裁决：**`✅ 采纳并解决` / `⚠️ 需用户拍板` / `⏭️ 延后仅记录` / `❌ 驳回`**，透明列出裁决表。
-   - 专门拦截缺乏全局上下文的假阳性、Astra 高发的过度工程化/无关重构、风格洁癖以及违背 Fail-Fast 红线的静默兜底建议。
-   - 核心逻辑存在真实分歧时，允许主会话携带实码反证 `resume` 辩论**最多 1 轮**，随后拍板，绝不陷入死循环。
+4. **★ 四层防伪问题机制（专门审核 Codex 审出来的问题）**
+   - **源头降噪（Brief 模板）**：显式允许 `findings: []` 零发现通过（取消挑刺 KPI），必填运行形态、信任边界与已知不变量，从源头拦截环境错配与过度防御。
+   - **结构化自证（Review Schema）**：正式 `findings` 移除 `maintainability`/`other`，强制每条附带 `introduced_by_change`、`evidence_type`（`executed_repro` / `static_code_trace` / `inference`）、`assumptions` 与 `disproof_attempted`，并将不确定疑点物理隔离至 `unverified_concerns`。
+   - **确定性预审（脚本 `pre_audit`）**：Python 封装脚本自动核验每条 `path:line` 真实性并抽取源码片段、比对 Git diff 改动范围（支持未提交改动自动检测或显式 `--diff-base`）、标出高误报风险标签，并将所有条目默认置为 `PENDING_SECOND_REVIEW`。
+   - **控辩对抗二审（先证伪再立项）**：双轨分流（`1~4` 条主会话直审，`≥5` 条或主会话刚自写完代码时可派生独立只读 `research` 辩护官子代理专职证伪），过 5 关证伪流水线拦截 6 类典型伪问题；高危分歧支持最多 1 轮“举证倒置” `resume` 反诘；最终输出**双向举证裁决表**（采纳必证可达，驳回必给反证 `file:line`）。
 
 ---
 
@@ -56,7 +57,7 @@ mkdir -p ~/.claude/skills && ln -sfn ~/.agents/skills/lzl-codex ~/.claude/skills
 
 在主会话中直接点名触发：
 
-- *「用 lzl-codex 让 astra 审一下当前未提交改动，你逐条核验裁决后再修有价值的」*
+- *「用 lzl-codex 让 astra 审一下当前未提交改动，你做完二审证伪后再修真问题」*
 - *「/lzl-codex 派 sol 在 worktree 里把 utils 模块的单元测试补齐」*
 - *「/lzl-codex 这个并发状态机卡住了，派 astra 只读深挖一下根因」*
 
@@ -66,7 +67,8 @@ mkdir -p ~/.claude/skills && ln -sfn ~/.agents/skills/lzl-codex ~/.claude/skills
 python3 ~/.agents/skills/lzl-codex/scripts/run_codex_subagent.py \
   --mode review \
   --cwd /path/to/repo \
-  --prompt "审查 git diff HEAD 中的并发与边界问题" \
+  --diff-base main...HEAD \
+  --prompt "审查当前分支相对 main 的并发与边界问题" \
   --dry-run
 ```
 
@@ -76,15 +78,15 @@ python3 ~/.agents/skills/lzl-codex/scripts/run_codex_subagent.py \
 
 ```text
 skills/lzl-codex/
-├── SKILL.md                           # 触发红线、动态权限、5 步闭环与主会话裁决门禁
+├── SKILL.md                           # 触发红线、动态权限、5 步闭环与控辩分离二审协议
 ├── README.md                          # 使用说明与安装指南
 ├── references/
 │   ├── model-routing.md               # GPT-6.2 Astra/Sol vs Gemini 4 Neon/Carbon 路由与档位表
-│   ├── review-triage-rubric.md        # 主会话四档批判性裁决协议与误判拦截清单
-│   └── brief-templates.md             # 审查 / 架构挑刺 / 根因深挖 / 独立编码 4 套派单模板
+│   ├── review-triage-rubric.md        # 先证伪再立项二审手册、双轨分流与 6 类伪问题拦截清单
+│   └── brief-templates.md             # 审查 / 挑刺 / 根因 / 编码 / 举证倒置反诘 / 独立二审官 6 套模板
 ├── schemas/
-│   ├── review-result.schema.json      # 审查结果严格 JSON Schema
+│   ├── review-result.schema.json      # 审查结果自证 JSON Schema（含 assumptions/disproof/unverified_concerns）
 │   └── task-result.schema.json        # 诊断/编码结果严格 JSON Schema
 └── scripts/
-    └── run_codex_subagent.py          # 确定性 Codex CLI 封装脚本（review / diagnose / write / resume）
+    └── run_codex_subagent.py          # 确定性 Codex CLI 封装脚本（含 review pre_audit 静态预审）
 ```
