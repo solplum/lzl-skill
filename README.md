@@ -28,8 +28,8 @@
 ### 🎨 1. 创意与多媒体生产
 * **[lzl-canvas](skills/lzl-canvas/SKILL.md)** — **跨宿主织光表现主义艺术作图 Skill**
   将任意题材或参考图转译为「惊艳但又基于现实」的馆藏级表现主义画作：全画布（含天空、云雾、水面与光晕）采用密集流动的织光厚涂笔触与高反差纯色并置，严格禁用蓝黄漩涡等《星空》贴图套路；支持厚涂油画、刮刀油画、表现主义厚水粉与肌理粉彩，并自动路由调用 Antigravity / Codex / Claude Code 等宿主原生生图能力（详见 [使用说明与样图](skills/lzl-canvas/README.md)）。
-* **[anything2video](https://github.com/solplum/anything2video)** — **代码驱动确定性视频生成引擎（v8.0）**
-  6 大视觉世界 × 18 套正交风格（覆盖板书、皮影、硬派漫画、像素游戏、Three.js 3D 解剖/沙盘、档案调查与黑白电影等），支持免 Key Remotion Studio 试看、免费零 Key `Edge-TTS`、多源输入采集、16:9 / 9:16 竖屏、2–5 分钟长片、分镜确认、按 beat 增量重渲与 8 项硬门禁验收。
+* **[anything2video](https://github.com/solplum/anything2video)** — **把主题或资料变成定制动画视频**
+  给一个主题、网页、PDF 或代码仓库，从 6 个视觉世界的 18 种风格（含 2D 和 Three.js 3D）中选择一种，AI Agent 会查资料写稿并用 Remotion 编写专属镜头代码，导出带旁白、拟音、配乐和字幕的 16:9 或 9:16 30 fps MP4 视频。支持免 API Key 的 Remotion Studio 试看、联网免费 Edge TTS、分镜确认和局部段落重渲。
 * **[glassify](https://github.com/solplum/glassify)** — **前端界面毛玻璃化改造 Skill**
   对已有前端项目（原生 CSS / Tailwind / Flutter）执行样式嗅探与安全重构，实现高透、优雅的现代毛玻璃拟态视觉。
 
