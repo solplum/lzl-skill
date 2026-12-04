@@ -1,16 +1,8 @@
 ---
 name: lzl-canvas
 description: >-
-  Cross-harness expressive fine-art image generation and restyling skill (Antigravity, Codex, Claude Code).
-  Delivers breathtaking, awe-inspiring fine-art paintings grounded in believable real-world space and lighting—weaving
-  the entire canvas (including sky, air, mist, water, and light itself) from dense, rhythmic, directional impasto brushstrokes
-  and luminous pure-color juxtaposition, channeling the electric artistic soul of masterworks like The Starry Night
-  without ever copying its motifs or palette.
-  Supports luminous woven impasto oil, sculpted palette knife oil, vivid gouache/tempera, and radiant textured pastel.
-  Use when the user asks for breathtaking painterly fine art, expressive oil/gouache/pastel illustrations,
-  "类似梵高星空那种艺术感" (awe-inspiring artistic sensibility grounded in reality, never literal imitation),
-  museum-grade dramatic imagery, or restyling a photo/concept into a dazzling living hand-painted canvas.
-  Do NOT use for smooth photorealistic photography, flat cartoon/decorative art, clean vector UI icons, technical diagrams, or literal Van Gogh pastiche.
+  Expressive fine-art image generation and photo restyling (impasto oil, palette knife, gouache, pastel).
+  Use for dramatic painterly art ("类似梵高星空那种艺术感", museum-grade painting), not photorealistic, flat cartoon, vector UI, or technical diagrams.
 ---
 
 # LZL Canvas (`lzl-canvas`) — Expressive Fine-Art Image Director

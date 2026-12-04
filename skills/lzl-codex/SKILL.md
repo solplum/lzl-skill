@@ -1,11 +1,8 @@
 ---
 name: lzl-codex
 description: >-
-  仅在用户显式调用或明确点名要使用 Codex CLI 作为子代理时触发，不要在日常任务中擅自启用。
-  将本机 Codex CLI（gpt-6.2-astra / gpt-6.2-sol）调度为主会话（Gemini 4 Neon / Carbon）的特种子代理：
-  按任务类型自动匹配模型、效果拉满的推理深度与沙箱权限（审核/诊断只读，写代码可写且默认 Git worktree 隔离），
-  并通过「审查结构化自证 + 脚本确定性预审 + 控辩分离二审证伪门禁」专门审核 Codex 审出来的问题——先尝试证伪、筛除假阳性与非问题，只解决经实证真正有价值的问题。
-  触发词："lzl-codex"、"/lzl-codex"、"让 codex 审一下"、"派 codex 去做"、"调 codex 子代理"、"用 astra 审"、"用 sol 写"。
+  仅在用户显式点名使用 Codex CLI 时触发，日常勿擅自启用。调度本机 Codex（gpt-6.2-astra/sol）做只读审查/诊断或 worktree 隔离写代码，并对审出问题走二审证伪门禁。
+  触发：lzl-codex、/lzl-codex、让codex审、派codex、用astra审、用sol写。
 ---
 
 # LZL Codex (`lzl-codex`) — Codex CLI 特种子代理调度与二审证伪裁决协议
