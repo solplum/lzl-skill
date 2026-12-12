@@ -36,8 +36,8 @@
 ---
 
 ### 💼 2. 工程质量与工作流
-* **[lzl-codex](skills/lzl-codex/SKILL.md)** — **Codex CLI 特种子代理调度与二审证伪裁决协议**
-  仅在显式调用时，将本机 `codex-cli`（`gpt-6.2-astra` / `gpt-6.2-sol`）调度为主会话（Gemini 4 Neon / Carbon 等）的跨家族子代理：按任务动态切 `read-only` / `workspace-write`（Git 仓库写代码默认 `--worktree` 隔离并导出 patch）、显式下发效果拉满档位且不静默继承 `ultra`；通过结构化自证 Schema（`assumptions` / `disproof_attempted` / `unverified_concerns`）、脚本确定性预审（`pre_audit` 核验行号与 diff 范围）及控辩分离双轨二审（先证伪再立项），专门筛除“不是问题的问题”，只解决经实证真正有价值的缺陷（详见 [使用说明](skills/lzl-codex/README.md)）。
+* **[lzl-codex](skills/lzl-codex/SKILL.md)** — **GPT-6.3 Astra 调度与二审裁决手册**
+  仅在显式调用时，将本机 `codex-cli` 统一路由至 **`gpt-6.3-astra`**（1.05M 窗口、原生音视频理解、用 `--effort` 档位调节成本与深度，轻量执行走 `low`/`medium`，顾问/质检/审查走 `high`/`xhigh`，且不静默继承 `ultra`）作为主会话（Gemini 4 Neon / Carbon）的跨家族特种子代理：胜任 1-Shot 架构顾问（`advise`）、代码/后端对抗审查与 `anything2video` 成片/游戏录屏原生音视频质检（`review`）、3D 建模/游戏空间与后端隔离编码（`write` 默认 `--worktree`）及疑难根因深挖（`diagnose`）；通过结构化自证 Schema、脚本确定性预审（`pre_audit`）及控辩分离二审证伪门禁去噪筛错，并由主会话亲自落地修复（严格限 1 轮 `resume`，详见 [使用说明](skills/lzl-codex/README.md)）。
 * **[lzl-advisor](skills/lzl-advisor/SKILL.md)** — **项目决策与职责边界顾问**
   按公司／个人项目、阶段与实际使用情况，权衡交付要求、后续风险、总成本和责任边界，给出明确的处理建议。仅做评估，不编写实现代码。
 * **[lzl-refactor](skills/lzl-refactor/SKILL.md)** — **结构诊断与架构方案**

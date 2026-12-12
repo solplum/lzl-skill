@@ -2,8 +2,10 @@
 """Deterministic wrapper for delegating scoped tasks to local Codex CLI (`lzl-codex`).
 
 Key guarantees:
+- Defaults all delegation modes (`advise`, `review`, `diagnose`, `write`) to `gpt-6.3-astra` and scales
+  cost/depth via mode-aware `--effort` (`medium` for execution, `high` for advise/routine review, `xhigh` for diagnose).
 - Always passes explicit `-m` and `-c model_reasoning_effort=...` (never silently inherits global `ultra`).
-- Enforces sandbox policy by task mode: `review`/`diagnose` -> `read-only`, `write` -> `workspace-write`,
+- Enforces sandbox policy by task mode: `advise`/`review`/`diagnose` -> `read-only`, `write` -> `workspace-write`,
   `resume` -> inherits original session sandbox (or explicit `--sandbox`) and passes `-c sandbox_mode=...`.
 - Isolates Git write tasks in `--worktree` by default unless `--in-place` is explicitly requested.
 - Runs deterministic `pre_audit` on structured review results (verifying file/line existence, extracting
@@ -35,13 +37,15 @@ NON_ULTRA_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 VALID_SANDBOXES = ("read-only", "workspace-write")
 
 DEFAULT_MODEL_BY_MODE = {
-    "review": "gpt-6.2-astra",
-    "diagnose": "gpt-6.2-astra",
-    "write": "gpt-6.2-sol",
+    "advise": "gpt-6.3-astra",
+    "review": "gpt-6.3-astra",
+    "diagnose": "gpt-6.3-astra",
+    "write": "gpt-6.3-astra",
     "resume": None,
 }
 
 DEFAULT_SCHEMA_BY_MODE = {
+    "advise": None,
     "review": SCHEMAS_DIR / "review-result.schema.json",
     "diagnose": SCHEMAS_DIR / "task-result.schema.json",
     "write": SCHEMAS_DIR / "task-result.schema.json",
@@ -90,11 +94,19 @@ def fail_json(message: str, code: int = 2) -> int:
     return code
 
 
-def default_effort_for_model(model: str | None) -> str:
-    """High-quality defaults ('效果拉满') without accidentally inheriting global `ultra`."""
-    if model and "astra" in model.lower():
+def default_effort_for(mode: str, model: str | None = None, sandbox: str | None = None) -> str:
+    """Mode-aware effort defaults without accidentally inheriting global `ultra`."""
+    if mode == "write":
+        return "medium"
+    if mode in ("advise", "review"):
+        return "high"
+    if mode == "diagnose":
         return "xhigh"
-    return "high"
+    if mode == "resume":
+        return "medium" if sandbox == "workspace-write" else "high"
+    if model and "astra" in model.lower():
+        return "high"
+    return "medium"
 
 
 def is_git_repo(cwd: Path) -> bool:
@@ -921,21 +933,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--mode",
         required=True,
-        choices=("review", "diagnose", "write", "resume"),
-        help="Delegation mode: review/diagnose (read-only), write (workspace-write), or resume.",
+        choices=("advise", "review", "diagnose", "write", "resume"),
+        help="Delegation mode: advise/review/diagnose (read-only), write (workspace-write), or resume.",
     )
     parser.add_argument("--cwd", default=".", help="Target repository or working directory.")
     parser.add_argument(
         "--model",
         "-m",
         default=None,
-        help="Codex model slug (e.g. gpt-6.2-astra, gpt-6.2-sol). Defaults by mode; resume inherits from session rollout or requires --model.",
+        help="Codex model slug (defaults to gpt-6.3-astra; optional legacy override e.g. gpt-6.2-sol). Resume inherits from session rollout or requires --model.",
     )
     parser.add_argument(
         "--effort",
         choices=VALID_EFFORTS,
         default=None,
-        help="Reasoning effort override (defaults: xhigh for astra, high for sol).",
+        help="Reasoning effort override (defaults: medium for write, high for advise/review, xhigh for diagnose).",
     )
     parser.add_argument(
         "--sandbox",
@@ -1118,32 +1130,10 @@ def main() -> int:
     warnings: list[str] = []
     session_meta = load_session_metadata(args.session_id) if args.mode == "resume" else None
 
-    if args.mode == "resume":
-        model = args.model or (session_meta or {}).get("model")
-        if not model:
-            return fail_json(
-                f"Could not determine original model for session '{args.session_id}' from local rollouts. "
-                "Pass --model explicitly (e.g. --model gpt-6.2-astra or --model gpt-6.2-sol) so global config is never silently inherited."
-            )
-        if args.effort:
-            effort = args.effort
-        elif args.model is None and (session_meta or {}).get("effort") in NON_ULTRA_EFFORTS:
-            effort = session_meta["effort"]
-        else:
-            effort = default_effort_for_model(model)
-    else:
-        model = args.model or DEFAULT_MODEL_BY_MODE[args.mode]
-        effort = args.effort or default_effort_for_model(model)
-
-    if effort == "ultra":
-        warnings.append(
-            "Explicit effort='ultra' requested: expect 4x-6x higher latency/quota usage and review output closely for over-reasoning."
-        )
-
     use_worktree = False
     sandbox: str
 
-    if args.mode in ("review", "diagnose"):
+    if args.mode in ("advise", "review", "diagnose"):
         sandbox = "read-only"
         use_worktree = bool(args.worktree)
     elif args.mode == "write":
@@ -1160,6 +1150,28 @@ def main() -> int:
     else:  # resume
         sandbox = args.sandbox or (session_meta or {}).get("sandbox_type") or "read-only"
         use_worktree = bool(args.worktree)
+
+    if args.mode == "resume":
+        model = args.model or (session_meta or {}).get("model")
+        if not model:
+            return fail_json(
+                f"Could not determine original model for session '{args.session_id}' from local rollouts. "
+                "Pass --model explicitly (e.g. --model gpt-6.3-astra) so global config is never silently inherited."
+            )
+        if args.effort:
+            effort = args.effort
+        elif args.model is None and (session_meta or {}).get("effort") in NON_ULTRA_EFFORTS:
+            effort = session_meta["effort"]
+        else:
+            effort = default_effort_for("resume", model, sandbox=sandbox)
+    else:
+        model = args.model or DEFAULT_MODEL_BY_MODE[args.mode]
+        effort = args.effort or default_effort_for(args.mode, model, sandbox=sandbox)
+
+    if effort == "ultra":
+        warnings.append(
+            "Explicit effort='ultra' requested: expect 4x-6x higher latency/quota usage and review output closely for over-reasoning."
+        )
 
     if use_worktree and not in_git:
         return fail_json("--worktree requires --cwd to be inside a Git repository.")
@@ -1371,6 +1383,13 @@ def main() -> int:
         if proc.stderr.strip():
             parts.append("stderr: " + proc.stderr.strip()[:500])
         error_reason = " | ".join(parts)
+        if model.startswith("gpt-6.3") and any(
+            kw in error_reason.lower()
+            for kw in ("model", "not found", "unsupported", "unknown", "invalid")
+        ):
+            warnings.append(
+                "Model 'gpt-6.3-astra' may not be available in the local Codex CLI cache yet; run 'codex update' and check '/model'."
+            )
 
     pre_audit = None
     if ok and isinstance(structured_result, dict) and isinstance(structured_result.get("findings"), list):
