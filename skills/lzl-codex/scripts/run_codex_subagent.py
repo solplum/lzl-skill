@@ -4,7 +4,7 @@
 Key guarantees:
 - Defaults all delegation modes (`advise`, `review`, `diagnose`, `write`) to `gpt-6.3-astra` and scales
   cost/depth via mode-aware `--effort` (`medium` for execution, `high` for advise/routine review, `xhigh` for diagnose).
-- Always passes explicit `-m` and `-c model_reasoning_effort=...` (never silently inherits global `ultra`).
+- Always passes explicit `-m` and `-c model_reasoning_effort=...` (never silently inherits global `ultra` or `persistent`).
 - Enforces sandbox policy by task mode: `advise`/`review`/`diagnose` -> `read-only`, `write` -> `workspace-write`,
   `resume` -> inherits original session sandbox (or explicit `--sandbox`) and passes `-c sandbox_mode=...`.
 - Isolates Git write tasks in `--worktree` by default unless `--in-place` is explicitly requested.
@@ -32,8 +32,8 @@ SKILL_ROOT = Path(__file__).resolve().parent.parent
 SCHEMAS_DIR = SKILL_ROOT / "schemas"
 ARTIFACTS_ROOT = Path("/tmp/lzl-codex")
 
-VALID_EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra")
-NON_ULTRA_EFFORTS = ("low", "medium", "high", "xhigh", "max")
+VALID_EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra", "persistent")
+NON_ULTRA_EFFORTS = ("low", "medium", "high", "xhigh", "max")  # Excludes ultra & persistent from silent resume inheritance
 VALID_SANDBOXES = ("read-only", "workspace-write")
 
 DEFAULT_MODEL_BY_MODE = {
@@ -947,7 +947,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--effort",
         choices=VALID_EFFORTS,
         default=None,
-        help="Reasoning effort override (defaults: medium for write, high for advise/review, xhigh for diagnose).",
+        help="Reasoning effort override (low/medium/high/xhigh/max, plus explicit opt-in ultra/persistent; defaults: medium for write, high for advise/review, xhigh for diagnose).",
     )
     parser.add_argument(
         "--sandbox",
@@ -1171,6 +1171,14 @@ def main() -> int:
     if effort == "ultra":
         warnings.append(
             "Explicit effort='ultra' requested: expect 4x-6x higher latency/quota usage and review output closely for over-reasoning."
+        )
+    elif effort == "persistent":
+        if model.lower().startswith(("gpt-6.2", "gpt-6.1", "gpt-6-", "gpt-5")):
+            return fail_json(
+                f"effort='persistent' is not supported by legacy model '{model}'. Use gpt-6.3-astra."
+            )
+        warnings.append(
+            "Explicit effort='persistent' requested: long-running autonomous mode; ensure deterministic verification checks are specified and pass a larger --timeout (default 900s) if the run needs longer."
         )
 
     if use_worktree and not in_git:

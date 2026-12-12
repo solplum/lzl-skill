@@ -10,12 +10,12 @@
 1. **仅显式触发 + 分领域边界**
    只在用户明确点名调用 `lzl-codex` 或要求派 Codex / Astra 协助时启动；网页前端 UI 审美、视觉改稿与大仓全量重构继续留在主会话（Gemini 4）。
 2. **全路由统一 `gpt-6.3-astra`，用 `--effort` 替代换模型**
-   - **1.05M 窗口、速度 +25%、订阅额度 3x、原生音视频理解**。
+   - **1.05M 窗口、速度 +25%、订阅额度 3x、原生音视频理解**，支持 7 档推理强度（`low` / `medium` / `high` / `xhigh` / `max`，以及显式按需开启的 `ultra` / `persistent`）。
    - `--mode advise`（只读 1-Shot 顾问）：默认 `high`（重大架构升 `xhigh`）。
    - `--mode review`（对抗审查 / 原生音视频质检）：默认 `high`（核心后端/并发升 `xhigh`）。
    - `--mode diagnose`（疑难根因深挖）：默认 `xhigh`。
    - `--mode write`（后端 / 3D / 游戏 / 脚本实现）：默认 `medium`（轻量杂活可降 `low`，复杂逻辑/3D 物理升 `high`）。
-   - 封装脚本每次**显式传 `-m` 与 `-c model_reasoning_effort=...`**，绝不静默继承 `~/.codex/config.toml` 的 `ultra`；已下线的 `Pro`/`Ultrafast` 禁止使用；Persistent Mode 默认关闭。
+   - 封装脚本每次**显式传 `-m` 与 `-c model_reasoning_effort=...`**，绝不静默继承 `~/.codex/config.toml` 的 `ultra` 或 `persistent`；已下线的 `Pro`/`Ultrafast` 禁止使用；`--effort persistent` 仅在用户显式要求且具备确定性自动化验收闭环时按需传入（需配合增大 `--timeout`）。
 3. **不给子代理套语气紧箍咒，主会话负责去噪拍板**
    顺应 6.3 官方指南“少即是多”，不在 Brief 里堆砌宽泛的代码格式或说话语气规则；Codex 返回的防御性套话由主会话自行剥离，主会话替用户做判断并用干净人话交付。
 4. **短脉冲 1-Shot 铁律 + 发现归 Codex、修复归主会话**

@@ -25,8 +25,8 @@ description: >-
 1. **按任务动态定权限与档位（全路由统一 `gpt-6.3-astra`）**：
    - 顾问、审核、音视频质检、诊断 → **只读**（`advise`/`review`/`diagnose`，`-s read-only`）。
    - 后端实现、3D/游戏原型、单测/脚本 → **可写**（`write`，`-s workspace-write`，Git 仓库默认 `--worktree` 隔离；仅在必须基于未提交改动续写且无并发冲突时用 `--in-place`）。
-   - **用 `--effort` 控成本与深度，绝不裸继承全局 `ultra`**：`write` 默认 `medium`（小脚本降 `low`，复杂逻辑/3D 物理升 `high`）；`advise` / 常规 `review` / 音视频质检默认 `high`；硬核后端对抗审查与 `diagnose` 默认 `xhigh`。仅用户明确要求时传 `ultra`；**`Pro` 与 `Ultrafast` 已下线，禁止使用**。
-   - **Persistent Mode（`∞` / 24h）默认关闭**：仅在用户显式点名要求，且任务具备完全确定性的自动化测试/编译验收闭环时才允许启用（绝不用于审美、写作或需求模糊任务）。
+   - **用 `--effort` 控成本与深度，绝不裸继承全局 `ultra` / `persistent`**：`gpt-6.3-astra` 共支持 7 档推理强度（`low` / `medium` / `high` / `xhigh` / `max` / `ultra` / `persistent`）。封装脚本默认：`write` 为 `medium`（小脚本降 `low`，复杂逻辑/3D 物理升 `high`）；`advise` / 常规 `review` / 音视频质检为 `high`；硬核后端对抗审查与 `diagnose` 为 `xhigh`。`ultra` 与 `persistent` 仅用户明确要求时显式传入（`resume` 不静默继承）；**`Pro` 与 `Ultrafast` 已下线，禁止使用**。
+   - **`--effort persistent`（Persistent Mode）默认关闭**：它是 `gpt-6.3-astra` 的第 7 档持续自治模式，仅在用户显式点名要求，且任务具备完全确定性的自动化测试/编译验收闭环时才允许通过 `--effort persistent`（并调大 `--timeout`，如 `--timeout 3600`）启用（绝不用于审美、写作或需求模糊任务）。
    - **需要联网的 Codex 插件 / MCP 任务（如 `sites`、外部连接器）**：离线 Git worktree 封装器无法承载联网与无 Git 根目录时，可直调 `codex exec`，但必须保留：
      - 显式传入 `-m gpt-6.3-astra` 与 `-c model_reasoning_effort=...`；
      - 启用 `-c sandbox_workspace_write.network_access=true` 与 `--approve-for-me`，非 Git 目录加 `--skip-git-repo-check`；
@@ -59,7 +59,7 @@ description: >-
 | 疑难单点 Bug 根因排查 / 数学算法推导 | `diagnose` | `xhigh` | 极难推导/仿真可升 `max` | `read-only` |
 | 后端模块 / 3D 建模（Blender MCP/WebGL）/ 游戏原型 | `write` | `medium` | 复杂逻辑或 3D 物理升 `high`；硬核算法升 `xhigh` | `workspace-write` + `--worktree` |
 | 边界清晰的轻量脚本 / 单测 / 样板执行 | `write` | `medium` | 简单杂活显式传 `low` | `workspace-write` + `--worktree` |
-| 高危分歧举证倒置反诘 / 写入返工（**限 1 轮**） | `resume` | 继承原会话 | — | 继承原会话 |
+| 高危分歧举证倒置反诘 / 写入返工（**限 1 轮**） | `resume` | 继承原会话（不静默继承 `ultra` / `persistent`） | — | 继承原会话 |
 
 > **窗口与投喂提示**：`gpt-6.3-astra` 已支持 **1.05M** 窗口，但仍必须把上下文缩窄到直接相关的文件、diff 与问题域，防止失焦跑偏。
 
