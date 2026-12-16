@@ -20,7 +20,7 @@
 
 | 技能 / 项目 | 一句话能帮你做什么 | 位置与独立主页 |
 | :--- | :--- | :--- |
-| **lzl-canvas** | 画出基于真实空间与光影的织光油画、刮刀、厚水粉与粉彩，不套蓝黄漩涡 | [目录](./skills/lzl-canvas/SKILL.md) · [独立宣传仓](https://github.com/solplum/lzl-canvas) |
+| **lzl-canvas** | 10 大物理媒介风格包（厚涂油画、古典/印象/超现实、水墨岩彩、透明水彩、木刻/Riso、动画/绘本、炭笔/铜版、胶片暗房、羊毛毡/剪纸造景、彩绘玻璃/漆器螺钿）× 自主大胆想象，按题材情绪自动匹配画风 | [目录](./skills/lzl-canvas/SKILL.md) · [独立宣传仓](https://github.com/solplum/lzl-canvas) |
 | **lzl-google-flow** | 顺畅使用 Google Flow 最新模型出图、做短片、配乐并省下试错积分 | [目录](./skills/lzl-google-flow/SKILL.md) |
 | **anything2video** | 从主题、网页、PDF 或故事出发，用代码编排出带旁白配乐的 23 种风格动画短片 | [旗舰仓库](https://github.com/solplum/anything2video) |
 | **glassify** | 不用推倒重做，把现有网页或 Flutter 页面改造成通透耐看的毛玻璃界面 | [旗舰仓库](https://github.com/solplum/glassify) |

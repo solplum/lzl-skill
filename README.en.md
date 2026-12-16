@@ -20,7 +20,7 @@
 
 | Skill / Project | What It Helps You Do | Location |
 | :--- | :--- | :--- |
-| **lzl-canvas** | Create museum-grade woven impasto oil, palette-knife, gouache, and pastel art grounded in real lighting | [Folder](./skills/lzl-canvas/SKILL.md) · [Standalone Repo](https://github.com/solplum/lzl-canvas) |
+| **lzl-canvas** | Directs 10 physical fine-art & analog style packs (impasto, classical/surrealist oil, Eastern ink/mineral, watercolor, woodblock/Riso, anime/storybook, charcoal/copperplate, 35mm/darkroom film, felt/papercut diorama, stained glass/urushi lacquer) with fearless original aesthetic direction | [Folder](./skills/lzl-canvas/SKILL.md) · [Standalone Repo](https://github.com/solplum/lzl-canvas) |
 | **lzl-google-flow** | Navigate Google Flow's latest image, short-film, and music workflows without wasting credits | [Folder](./skills/lzl-google-flow/SKILL.md) |
 | **anything2video** | Turn a topic, webpage, PDF, or story into voiced animated videos across 23 visual styles | [Flagship Repo](https://github.com/solplum/anything2video) |
 | **glassify** | Retrofit existing CSS, Tailwind, or Flutter interfaces into readable frosted glass | [Flagship Repo](https://github.com/solplum/glassify) |
