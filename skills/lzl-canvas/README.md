@@ -1,83 +1,128 @@
-# lzl-canvas
+<p align="center">
+  <strong>简体中文</strong> · <a href="./README.en.md">English</a>
+</p>
 
-> **Breathtaking Woven Impasto × Grounded Reality — Never Pastiche.**
-> 跨宿主表现主义艺术作图 Skill，支持 **Antigravity**、**Codex**、**Claude Code** 等 Agent 环境自动路由调用对应生图能力。
+<div align="center">
 
-## Showcase / 实测样图
+# lzl-canvas · 织光表现主义画室
 
-所有样图均由 `lzl-canvas` 美学引擎直接驱动生成（零 `"Van Gogh"` / `"Starry Night"` 提示词、零蓝黄漩涡抄袭）：
+**让 AI 画出像《星空》一样令人屏息的笔触与光影，却不再千篇一律地变成蓝黄漩涡。**
 
-| 烈焰落日峡湾与小渔村（崇高现实 × 全画布织光厚涂） | 深夜峡谷公路孤灯（夜景反套路压力测试） |
-| :---: | :---: |
-| ![Blazing Twilight Fjord](./assets/examples/fjord-twilight-impasto.jpg) | ![Luminous Mountain Pass Night](./assets/examples/canyon-nocturne-impasto.jpg) |
-
----
-
-## Philosophy / 设计理念
-
-**「类似梵高《星空》的那种艺术感」，而不是「像《星空》」。**
-
-AI 生图一旦写入 `Van Gogh` / `Starry Night`，往往会沦为千篇一律的蓝黄漩涡滤镜；但如果过度追求克制写实，画面又会变得平滑、灰暗、平淡。`lzl-canvas` 提炼了《星空》真正令人屏息的灵魂技法，并将其迁移到**任意题材与任意色系**：
-
-1. **全画布织光厚涂（Woven Impasto Everywhere）**：不止前景物体，连天空、云层、薄雾、水面与光晕都由成百上千道清晰、密集、有方向韵律的厚涂笔触与纯色并置交织而成，拒绝平滑数码晕染。
-2. **惊艳但基于现实（Sublime Radiance Grounded in Reality）**：保留真实的三维空间纵深、自然光影衰减与山体/建筑体量，绝不扁平化、不画成装饰彩带或卡通星芒。
-3. **严格反贴图护栏（Strict Anti-Pastiche）**：在最终生图 Prompt 中禁用画家名、名画名与蓝黄漩涡关键词，配色完全随题材与情绪生长。
-4. **四种同源物理媒介**：按题材自动匹配（或由用户指定）**织光厚涂油画**、**雕塑刮刀油画**、**高饱和表现主义厚水粉/蛋彩**、**肌理油画棒与粉彩**。
+</div>
 
 ---
 
-## Cross-Harness Routing / 跨宿主生图适配
+## 作品画廊
 
-| 宿主环境 | 自动调用后端 | 说明 |
-|---|---|---|
-| **Antigravity** | 内置 `image-generator` | 自动调用原生生图子代理（支持按需切 `gemini-api` CLI） |
-| **Codex** | 内置 `image_gen` | 直接遵循当前工具 Schema 生图或参考图重绘 |
-| **Claude Code / 其他宿主** | Native Tool / Image MCP / 已鉴权 CLI | 无可用生图后端时 **Fail-Fast 显性提示**并输出完整艺术导演 Prompt，绝不静默降级为 SVG 假图 |
+下面六幅作品涵盖四种手工绘画媒介与六种截然不同的光影、季节与情绪，全部直接按照本画室的创作规则生成：
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/examples/fjord-twilight-impasto.jpg" alt="烈焰落日峡湾与小渔村" /><br />
+      <strong>织光厚涂油画 · 烈焰落日峡湾</strong><br />
+      <sub>玫瑰金云火、松石海面与深蓝山崖交织</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/examples/canyon-nocturne-impasto.jpg" alt="深夜峡谷公路孤灯" /><br />
+      <strong>织光厚涂油画 · 深夜峡谷孤灯</strong><br />
+      <sub>不靠蓝黄漩涡，依然画出流动发光的夜色</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/examples/canvas-rainy-harbor-knife.jpg" alt="雨夜老港石板巷" /><br />
+      <strong>雕塑刮刀油画 · 雨夜老港</strong><br />
+      <sub>灯笼倒影在湿石板上碎成浓烈色块</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/examples/canvas-sunlit-conservatory-gouache.jpg" alt="午后阳光玻璃花房" /><br />
+      <strong>表现主义厚水粉 · 阳光花房</strong><br />
+      <sub>藏红花色的午后光束与打盹的橘猫</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/examples/canvas-coastal-dawn-pastel.jpg" alt="破晓海崖野花坡" /><br />
+      <strong>肌理粉彩与油画棒 · 海崖拂晓</strong><br />
+      <sub>粗纹纸面上层层叠出的海风、晨光与浪花</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/examples/canvas-candlelit-cellist-impasto.jpg" alt="烛光大提琴手" /><br />
+      <strong>织光厚涂油画 · 烛光琴室</strong><br />
+      <sub>窗外深蓝暮色与室内暖黄烛火的对撞</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Installation / 安装
+## 为什么做这个工具？
 
-从 `solplum/lzl-skill` 仓库引入完整的 `skills/lzl-canvas/` 目录（含 `references/`，不要只复制 `SKILL.md`）：
+平时让 AI 画“像梵高那样有艺术感”，往往只有两种结局：要么直接套上满屏蓝黄漩涡的《星空》滤镜，一眼假；要么稍微克制一点，画面就变回平滑、灰暗、像普通插画一样平淡。
+
+`lzl-canvas` 想保留的，是那种**一笔一画织出来的流动生命力**——但把配色和构图真正还给你的主题本身：
+
+- **天空与光晕也是织出来的**：不止前景物体，连云朵、水波、薄雾和灯光，都由成千上万道有方向韵律的厚重笔触交织而成，告别塑料感的数码涂抹。
+- **艳丽却站在真实世界里**：光从哪里来、影子往哪里落、远近景怎么虚实递进，依然符合真实空间的透视和体感。
+- **四种画材随场景挑**：支持织光厚涂油画、雕塑刮刀油画、高饱和厚水粉、肌理粉彩，无论是画风景、静物、室内还是给照片重绘都能贴合。
+
+---
+
+## 你只需要怎么说
+
+装好之后，像平常跟助手聊天一样描述你想画的画面即可：
+
+- *“用 `lzl-canvas` 画落日余晖下的北欧峡湾和小渔村，要惊艳但基于现实”*
+- *“用刮刀油画画一条下过雨的老港石板巷，地面有温暖的灯笼倒影”*
+- *“用厚水粉画一个午后阳光洒满的玻璃花房书桌，桌边趴着一只橘猫”*
+- *“把这张照片重绘成浓烈流动的油画感，先跟我聊聊构图和配色方案再出图”*
+
+想提前把关构图和色彩时，在句末加一句 **“先给方案”**，助手就会先给出构图和色调设想，等你点头后再真正出图。
+
+---
+
+<details>
+<summary>安装方式与技术说明（点击展开）</summary>
+
+### 适用环境与自动路由
+
+遵循通用 `SKILL.md` 规范，自动适配当前所处的 AI 助手环境：
+
+- **Antigravity**：自动调用内置生图子代理（支持按需切换 `gemini-api` CLI）
+- **Codex**：自动调用内置 `image_gen` 工具进行生图或参考图重绘
+- **Claude Code / 其他宿主**：优先调用可用生图工具或已配置 CLI；若当前环境不具备生图能力，会直接输出完整艺术导演提示词方便你带走使用，不会悄悄退化成低质示意图
+
+### 安装
+
+将整个仓库目录（包含 `SKILL.md`、`references/` 与 `assets/`）放入你的 Agent 技能目录：
 
 ```bash
-git clone https://github.com/solplum/lzl-skill.git /tmp/lzl-skill
-mkdir -p ~/.agents/skills
-cp -R /tmp/lzl-skill/skills/lzl-canvas ~/.agents/skills/lzl-canvas
+git clone https://github.com/solplum/lzl-canvas.git ~/.agents/skills/lzl-canvas
 
-# Antigravity
+# 按你使用的工具建立软链接（任选其一或多个）
 mkdir -p ~/.gemini/config/skills && ln -sfn ~/.agents/skills/lzl-canvas ~/.gemini/config/skills/lzl-canvas
-
-# Codex
 mkdir -p ~/.codex/skills && ln -sfn ~/.agents/skills/lzl-canvas ~/.codex/skills/lzl-canvas
-
-# Claude Code
 mkdir -p ~/.claude/skills && ln -sfn ~/.agents/skills/lzl-canvas ~/.claude/skills/lzl-canvas
 ```
 
----
+> 本技能同时在合集仓库 [solplum/lzl-skill](https://github.com/solplum/lzl-skill) 中保留同步副本；独立更新以本仓库为准。
 
-## Usage / 使用方式
-
-默认采用**直出模式**（直接转译为艺术导演 Prompt 并调用当前宿主生图）；需要提前讨论构图与色调时可显式说「先给方案」：
-
-- *"用 lzl-canvas 画落日余晖下的北欧峡湾和小渔村，要惊艳但基于现实"*
-- *"帮我画深夜空旷山谷公路和远处一盏孤灯，浓烈流动的织光厚涂油画感"*
-- *"用表现主义厚水粉画一个午后耀眼阳光洒满的玻璃花房书桌，桌边趴着一只橘猫"*
-- *"把这张照片重绘成刮刀油画艺术感，先给我一版构图和色彩方案再出图"*
-
----
-
-## Directory Structure / 目录结构
+### 目录结构
 
 ```text
-skills/lzl-canvas/
-├── SKILL.md                        # 核心流程、织光美学铁律、5 轴转译与成图自检
-├── README.md                       # 项目说明与样图画廊
-├── assets/
-│   └── examples/                   # 实测样图展示
+lzl-canvas/
+├── SKILL.md                    # 核心创作流程、五轴转译规则与自检标准
+├── README.md / README.en.md    # 中英文展示画廊与说明
+├── assets/examples/            # 6 幅实测画廊原图
 └── references/
-    ├── aesthetic-engine.md         # 4 种媒介配方、高反差配色表、笔触编排与反套路表
-    ├── harness-routing.md          # Antigravity / Codex / Claude Code 跨宿主路由与重绘规范
-    └── prompt-examples.md          # 5 组端到端高张力校准示例
+    ├── aesthetic-engine.md     # 四种物理媒介配方、高对比色彩原型与防套路词表
+    ├── harness-routing.md      # Antigravity / Codex / Claude Code 跨宿主调用规范
+    └── prompt-examples.md      # 五组高张力参考示例
 ```
+
+### 许可协议
+
+[MIT License](./LICENSE)
+
+</details>

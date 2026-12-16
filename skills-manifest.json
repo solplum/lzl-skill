@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "skills": [
+    { "name": "lzl-canvas", "source": "solplum/lzl-canvas", "subpath": "." },
+    { "name": "lzl-dream", "source": "solplum/lzl-dream", "subpath": "." },
+    { "name": "lzl-logic-review", "source": "solplum/dev-qa-skills", "subpath": "lzl-logic-review" },
+    { "name": "lzl-run-all", "source": "solplum/dev-qa-skills", "subpath": "lzl-run-all" },
+    { "name": "lzl-testplan", "source": "solplum/dev-qa-skills", "subpath": "lzl-testplan" },
+    { "name": "lzl-visual-compare", "source": "solplum/dev-qa-skills", "subpath": "lzl-visual-compare" },
+    { "name": "lzl-worklog", "source": "solplum/log-skill", "subpath": "lzl-worklog" },
+    { "name": "lzl-alllog", "source": "solplum/log-skill", "subpath": "lzl-alllog" },
+    { "name": "change-report", "source": "solplum/log-skill", "subpath": "change-report" },
+    { "name": "lzl-changelog", "source": "solplum/log-skill", "subpath": "lzl-changelog" },
+    { "name": "lzl-excel", "source": "solplum/log-skill", "subpath": "lzl-excel" },
+    { "name": "git-record", "source": "solplum/agent-git-workflow-skills", "subpath": "git-record" },
+    { "name": "git-push", "source": "solplum/agent-git-workflow-skills", "subpath": "git-push" },
+    { "name": "git-sync", "source": "solplum/agent-git-workflow-skills", "subpath": "git-sync" },
+    { "name": "lzl-merge", "source": "solplum/agent-git-workflow-skills", "subpath": "lzl-merge" },
+    { "name": "weaver-自我迭代", "source": "solplum/weaver-evolve", "subpath": "skills/weaver-自我迭代" },
+    { "name": "memory-keeper", "source": "solplum/weaver-evolve", "subpath": "skills/memory-keeper" },
+    { "name": "file-tidy", "source": "solplum/weaver-evolve", "subpath": "skills/file-tidy" },
+    { "name": "debug-architect", "source": "solplum/weaver-evolve", "subpath": "skills/debug-architect" },
+    { "name": "skill-optimizer", "source": "solplum/weaver-evolve", "subpath": "skills/skill-optimizer" },
+    { "name": "lzl-advisor", "source": "self", "subpath": "skills/lzl-advisor" },
+    { "name": "lzl-refactor", "source": "self", "subpath": "skills/lzl-refactor" },
+    { "name": "lzl-codex", "source": "self", "subpath": "skills/lzl-codex" },
+    { "name": "lzl-private", "source": "self", "subpath": "skills/lzl-private" },
+    { "name": "lzl-google-flow", "source": "self", "subpath": "skills/lzl-google-flow" },
+    { "name": "setup-tool", "source": "self", "subpath": "skills/setup-tool" }
+  ]
+}

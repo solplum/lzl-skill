@@ -1,77 +1,87 @@
-# lzl-dream · 纯传统中国占梦分析技能
+<p align="center">
+  <strong>简体中文</strong> · <a href="./README.en.md">English</a>
+</p>
 
-面向 AI Agent（Claude Code / Codex / Antigravity / ZCode）的**纯传统占梦派**技能包：不混入现代西方心理学，专守先秦两汉占梦义理与明清占梦类书，通过确定性古籍检索脚本与四时五行气令推算，做到**条文可核验、多典可互证、现代意象明示取象类比、不恐吓不造神**。
+<div align="center">
 
----
+# lzl-dream · 纯传统中国占梦
 
-## 核心特性
+<img src="./assets/hero.jpg" alt="lzl-dream 梦林青绿山水卷首画" width="880" />
 
-1. **辨源先于查辞**：依《周礼·占梦》六梦、《潜夫论·梦列》十梦及《黄帝内经·灵枢·淫邪发梦》先筛病梦、思梦与感梦，再辨直梦、象梦与反梦。
-2. **先简明追问，答不出直接解**：默认先用 3–4 个轻巧问题补齐梦境转折结局、醒后体感、做梦时间与近期处境；若用户记不清或要求直接解，立刻按现有信息给出降级评估。
-3. **3,505 条清洗古籍确定性检索**：内置零第三方依赖的 Python 检索与天文定气干支脚本 `scripts/dream_query.py`，支持繁简归一、108 组古今词桥接、22 组传统谐音取象提示及分书均衡召回。
-4. **纯正合规语料来源**：全部语料均来自公开公版古籍（Public Domain）或 MIT 协议开源整理仓库，经清洗、分块、去噪、繁简统一与 SHA-256 校验后入库。
+**不套现代心理学术语，专守中国历代占梦典籍与四时节令推演，让每一个梦境都查得到出处、读得懂人话。**
 
----
-
-## 古籍知识库一览（总计 3,505 条）
-
-| 典籍 / 语料文件 | 条目数 | 内容覆盖与说明 | 原始来源与协议 |
-|---|---:|---|---|
-| `references/corpus/menglin_xuanjie.jsonl` | 647 | 《梦林玄解》卷首序论、占繇三篇（观天地之会/辨二气之乘/审三辰之象）及 7 部 16 类梦占辞条 | `ycc77cn/skills` (MIT) & 中文维基文库 (Public Domain) |
-| `references/corpus/duanmeng_mishu.jsonl` | 929 | 《断梦秘书》中编九类（子天文至申居处），完整保留（一）（二）（三）分注辨析 | `GaoRenYouShu/XuanJiPaiPan` (MIT) |
-| `references/corpus/zhougong_27.jsonl` | 952 | 古本《周公解梦》二十七类 951 句互证定本 + 卷首总诗，附原刻异文校注 | `GaoRenYouShu/XuanJiPaiPan` (MIT) & `daizhigev20` (Public Domain) |
-| `references/corpus/gujin_mengbu.jsonl` | 965 | 《钦定古今图书集成·历象汇编·庶徵典·梦部》（第 144–152 卷全数清洗分块：汇考、总论、艺文、六卷历代纪事、杂录、外编） | 中文维基文库 (Public Domain) |
-| `references/corpus/classics_theory.jsonl` | 12 | 《周礼·占梦》《潜夫论·梦列》《列子·周穆王》《灵枢·淫邪发梦》《论衡·订鬼》《阿难七梦经》及道藏《黄帝龙首经》《解恶梦品》《法海遗珠》 | `daizhigev20` & `kanripo` (Public Domain) |
-
-> 收录边界说明：《梦林玄解》当前收录卷首理论与 7 部 16 类梦占辞条；《断梦秘书》酉饮食、戌器物、亥珍宝三类公开文本暂缺；如实登记，绝不补编。
+</div>
 
 ---
 
-## 目录结构
+## 它和普通解梦有什么不一样？
 
-```text
-lzl-dream/
-├── SKILL.md                          # 技能主提示词与四段式解梦工作流
-├── README.md
-├── references/
-│   ├── classical-methodology.md      # 六梦/十梦辨源、《梦林玄解》占繇与梦变心法
-│   ├── shiling-wuxing.md             # 四时五行旺相休囚死与昼夜时段权重
-│   ├── wuzang-bingmeng.md            # 《灵枢·淫邪发梦》五脏病梦筛查表
-│   ├── mengrang-rules.md             # 传统梦禳观念与现代省身避坑转化
-│   ├── synonym-xieyin.json           # 繁简归一表(3,240字)、古今桥接(108组)、谐音(22组)
-│   └── corpus/                       # 5 份清洗后 JSONL 语料 + manifest.json
-└── scripts/
-    ├── build_corpus.py               # 语料抓取、清洗、繁简归一与 SHA-256 打包脚本
-    ├── dream_query.py                # 确定性检索、浏览器浏览、库校验与干支时令引擎
-    └── test_dream_query.py           # 完整性、检索精度与历法一致性单元测试
-```
+很多“解梦”要么只丢给你一句含糊吉凶，要么硬往焦虑、潜意识上套。`lzl-dream` 走的是纯粹的**中国传统占梦路子**：
+
+- **先辨梦从哪里来，再谈吉凶**：按照《周礼》与《黄帝内经》的古法，先分辨这是身体劳累引发的“病梦”、日有所思的“思梦”，还是真正有象可占的梦，不拿一句套话吓唬人。
+- **翻遍五部古籍互相印证**：把《梦林玄解》《断梦秘书》、古本《周公解梦》《古今图书集成·梦部》与先秦两汉医道典籍共 **3,505 条原辞**整理入库。每次解梦都会实实在在查出原文对比着讲，绝不凭记忆胡编假古文。
+- **现代事物也能对上古人思路**：梦到坐飞机、电梯失重、手机摔碎或高楼倒塌，也能通过传统“取象”思路与古籍谐音、器物意象搭上桥，并明确告诉你哪部分是原文、哪部分是古今推演。
+- **先轻问三四个细节，记不清也能直接解**：梦是往亮处走还是往暗处去、醒来时身体累不累、大概在什么时辰做的——答得出就断得更细，答不出也不卡壳，直接按已知信息给出实在参考。
 
 ---
 
-## 本地校验与 CLI 用法
+## 对话起来是什么感觉？
 
-本技能脚本仅使用 Python 3 标准库，**无需额外 `pip install`**：
+> **你：** 昨晚凌晨四点左右梦见一条黑蛇咬了我一口，后来被我打死了，帮我解一下。
+>
+> **助手：**
+> 1. 先按**做梦日期与平旦时令**核对当日节气与气令旺衰；
+> 2. 从古籍库中翻出《梦林玄解》《断梦秘书》《周公解梦》关于“黑蛇”“蛇咬”“打死”的原辞并列对照；
+> 3. 先筛查是不是近期受寒或身体劳乏引起的象，再结合“先受惊后制服”的梦境转折，用白话告诉你眼下做事该留意什么、如何趋避，绝不渲染玄虚。
+
+---
+
+## 直接这样开口用
+
+- *“昨晚梦见家里老房子一面墙塌了，但人都平安出来，帮我按传统解梦看看”*
+- *“凌晨梦见掉牙齿没流血，查查古书里怎么说，也结合最近这几天时令讲讲”*
+- *“最近总梦见赶不上高铁，是不是太累了？用传统占梦帮我辨一下”*
+
+> 本技能适合作为东方传统文化探索与日常省身参考；涉及身体明显不适或现实重大决定时，请务必以真实就医与客观判断为准。
+
+---
+
+<details>
+<summary>安装方式与技术说明（点击展开）</summary>
+
+### 典籍收录范围（总计 3,505 条公版与开源合规古籍）
+
+- **《梦林玄解》**（647 条）：卷首理论、占繇三篇及 7 部 16 类梦占辞条
+- **《断梦秘书》**（929 条）：中编子至申九类，保留原书（一）（二）（三）分注辨析
+- **古本《周公解梦》**（952 条）：二十七类 951 句互证定本及卷首总诗
+- **《古今图书集成·梦部》**（965 条）：第 144–152 卷汇考、总论、艺文、历代纪事与杂录外编
+- **先秦两汉医家与道藏理论**（12 条）：《周礼·占梦》《潜夫论·梦列》《灵枢·淫邪发梦》《论衡·订鬼》及道藏解恶梦典籍
+
+### 本地安装与校验
+
+仅依赖 Python 3 标准库，无需安装第三方包：
 
 ```bash
-# 1. 校验语料库完整性与统计
+git clone https://github.com/solplum/lzl-dream.git ~/.agents/skills/lzl-dream
+
+# 软链接到你常用的 Agent
+mkdir -p ~/.gemini/config/skills && ln -sfn ~/.agents/skills/lzl-dream ~/.gemini/config/skills/lzl-dream
+mkdir -p ~/.codex/skills && ln -sfn ~/.agents/skills/lzl-dream ~/.codex/skills/lzl-dream
+mkdir -p ~/.claude/skills && ln -sfn ~/.agents/skills/lzl-dream ~/.claude/skills/lzl-dream
+```
+
+校验典籍库与单元测试：
+
+```bash
+cd ~/.agents/skills/lzl-dream
 python3 scripts/dream_query.py stats
-
-# 2. 检索梦象原文并推算当日干支与四时旺衰
-python3 scripts/dream_query.py search --q "黑蛇 咬 打死" --date 2026-11-24 --period 平旦 --limit 15
-
-# 3. 现代意象取象桥接检索
-python3 scripts/dream_query.py search --q "房子 倒塌" --with-time --limit 12
-
-# 4. 查阅五脏病梦或梦禳理论原文
-python3 scripts/dream_query.py search --q "淫邪发梦" --layer theory --limit 5
-python3 scripts/dream_query.py search --q "解恶梦" --layer rang --limit 5
-
-# 5. 运行全套单元测试
 python3 scripts/test_dream_query.py -v
 ```
 
----
+> 相关姐妹项目：[high-confidence-mingli-skill](https://github.com/solplum/high-confidence-mingli-skill)（八字 / 紫微 / 七政三盘命理技能）、[fortune-observatory](https://github.com/solplum/fortune-observatory)（开源排盘观测网站）。本技能同时在 [solplum/lzl-skill](https://github.com/solplum/lzl-skill) 保留同步副本。
 
-## 协议
+### 许可协议
 
-本项目遵循仓库根目录的 **MIT License**；清洗后的公版典籍（Public Domain）与开源参照数据（MIT / OpenCC Apache-2.0）均已在 `references/corpus/manifest.json` 注明上游出处与许可。
+[MIT License](./LICENSE)；公版典籍与开源参照语料出处详见 `references/corpus/manifest.json`。
+
+</details>
