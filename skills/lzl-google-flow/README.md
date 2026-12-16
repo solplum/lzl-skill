@@ -1,4 +1,4 @@
-# lzl-goole-flow
+# lzl-google-flow
 
 > **Google Flow（`flow.google.com`）与 Google Flow Music（`flowmusic.google`）全模态创作指南**
 > 主通道采用 **`ego-browser` 直操官网**（Day-0 第一时间使用最新模型与完整网页交互），辅以 **`gflow-cli`（MCP / CLI）** 做 0 浏览器查余额、退役检查与静默大批量任务，交付验收后默认关闭 Ego 标签页。
@@ -34,21 +34,21 @@
 
 ## 安装
 
-从 `solplum/lzl-skill` 仓库引入完整的 `skills/lzl-goole-flow/` 目录（含 `references/`，不要只复制 `SKILL.md`）：
+从 `solplum/lzl-skill` 仓库引入完整的 `skills/lzl-google-flow/` 目录（含 `references/`，不要只复制 `SKILL.md`）：
 
 ```bash
 git clone https://github.com/solplum/lzl-skill.git /tmp/lzl-skill
 mkdir -p ~/.agents/skills
-cp -R /tmp/lzl-skill/skills/lzl-goole-flow ~/.agents/skills/lzl-goole-flow
+cp -R /tmp/lzl-skill/skills/lzl-google-flow ~/.agents/skills/lzl-google-flow
 
 # Antigravity / Gemini
-mkdir -p ~/.gemini/config/skills && ln -sfn ~/.agents/skills/lzl-goole-flow ~/.gemini/config/skills/lzl-goole-flow
+mkdir -p ~/.gemini/config/skills && ln -sfn ~/.agents/skills/lzl-google-flow ~/.gemini/config/skills/lzl-google-flow
 
 # Codex
-mkdir -p ~/.codex/skills && ln -sfn ~/.agents/skills/lzl-goole-flow ~/.codex/skills/lzl-goole-flow
+mkdir -p ~/.codex/skills && ln -sfn ~/.agents/skills/lzl-google-flow ~/.codex/skills/lzl-google-flow
 
 # Claude Code
-mkdir -p ~/.claude/skills && ln -sfn ~/.agents/skills/lzl-goole-flow ~/.claude/skills/lzl-goole-flow
+mkdir -p ~/.claude/skills && ln -sfn ~/.agents/skills/lzl-google-flow ~/.claude/skills/lzl-google-flow
 ```
 
 ---
@@ -56,7 +56,7 @@ mkdir -p ~/.claude/skills && ln -sfn ~/.agents/skills/lzl-goole-flow ~/.claude/s
 ## 目录结构
 
 ```text
-skills/lzl-goole-flow/
+skills/lzl-google-flow/
 ├── SKILL.md                         # 总控路由、7 条红线、动态追新原则与 5 步执行 SOP
 ├── README.md                        # 说明文档与安装指南
 └── references/

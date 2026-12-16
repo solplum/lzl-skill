@@ -1,13 +1,13 @@
 ---
-name: lzl-goole-flow
+name: lzl-google-flow
 description: |
   Google Flow（flow.google.com）与 Google Flow Music（flowmusic.google）创作与自动化总控指南。
   默认首选 `ego-browser` 直操官网以第一时间使用最新模型与完整交互（Nano Banana 3 生图/局部改图/拆层/SVG、Omni 1.2 Flash 与 Veo 3.1 Lite 视频、60 秒新版 Flow Agent 导演模式、Lyria 4 音乐共创与分轨编辑），辅以 `gflow-cli`（MCP/CLI）做 0 浏览器查余额/退役检查与静默大批量任务。
-  Use when the user asks to generate, edit, decompose, or upscale images/SVGs/videos/music via Google Flow, goole flow, Flow Agent, Flow Music, Nano Banana 3/2.1, Omni 1.2, Veo 3.1, or Lyria 4.
+  Use when the user asks to generate, edit, decompose, or upscale images/SVGs/videos/music via Google Flow, Flow Agent, Flow Music, Nano Banana 3/2.1, Omni 1.2, Veo 3.1, or Lyria 4.
   不用于：纯 Gemini API SDK 应用开发（改用 `gemini-api-cli`）或纯本地离线剪辑转码（直接用 `ffmpeg`）。
 ---
 
-# Google Flow 创作与自动化指南（`lzl-goole-flow`）
+# Google Flow 创作与自动化指南（`lzl-google-flow`）
 
 > 核心原则：**Ego 直操官网为主（Day-0 用最新模型与全交互）+ `gflow-cli` 为辅（秒查账与静默批量）+ 交付后默认关闭 Ego 标签页**。
 

@@ -28,8 +28,8 @@
 ### 🎨 1. 创意与多媒体生产
 * **[lzl-canvas](skills/lzl-canvas/SKILL.md)** — **跨宿主织光表现主义艺术作图 Skill**
   将任意题材或参考图转译为「惊艳但又基于现实」的馆藏级表现主义画作：全画布（含天空、云雾、水面与光晕）采用密集流动的织光厚涂笔触与高反差纯色并置，严格禁用蓝黄漩涡等《星空》贴图套路；支持厚涂油画、刮刀油画、表现主义厚水粉与肌理粉彩，并自动路由调用 Antigravity / Codex / Claude Code 等宿主原生生图能力（详见 [使用说明与样图](skills/lzl-canvas/README.md)）。
-* **[lzl-goole-flow](skills/lzl-goole-flow/SKILL.md)** — **Google Flow 与 Flow Music 全模态创作指南（Ego 直操追新 + gflow-cli 辅助）**
-  以 `ego-browser` 直操官网为主通道，第一时间覆盖最新模型与完整网页交互：Nano Banana 3（生图、局部改图、拆层、分层可编辑 SVG）、Omni 1.2 Flash / Veo 3.1 Lite（视频生成与编辑、360p 抽卡 + 1080p 零积分放大）、60 秒新版 Flow Agent（Deep Thinking 两段式审批防烧积分）及 Lyria 4（`flowmusic.google` Song Plan / Stem 分轨 / 段落重绘），辅以 `gflow-cli` 做 0 浏览器查余额与静默批产，交付后默认关闭标签页（详见 [使用说明](skills/lzl-goole-flow/README.md)）。
+* **[lzl-google-flow](skills/lzl-google-flow/SKILL.md)** — **Google Flow 与 Flow Music 全模态创作指南（Ego 直操追新 + gflow-cli 辅助）**
+  以 `ego-browser` 直操官网为主通道，第一时间覆盖最新模型与完整网页交互：Nano Banana 3（生图、局部改图、拆层、分层可编辑 SVG）、Omni 1.2 Flash / Veo 3.1 Lite（视频生成与编辑、360p 抽卡 + 1080p 零积分放大）、60 秒新版 Flow Agent（Deep Thinking 两段式审批防烧积分）及 Lyria 4（`flowmusic.google` Song Plan / Stem 分轨 / 段落重绘），辅以 `gflow-cli` 做 0 浏览器查余额与静默批产，交付后默认关闭标签页（详见 [使用说明](skills/lzl-google-flow/README.md)）。
 * **[anything2video](https://github.com/solplum/anything2video)** — **把主题、资料或故事变成定制动画与漫剧视频**
   升级为「科普讲解 + 故事/小说漫剧双引擎」：给一个主题、小说梗概、网页、PDF 或代码仓库，可从 8 个视觉世界的 21 种风格（含旗舰「策展展廊」`epoch-gallery` 全屏视觉叙事、Three.js 3D 手工立体书 `popup-book` 与叙事漫剧，支持 `a2v cast` 自动选角）中匹配画风，AI Agent 会查资料写稿并用 Remotion 编写专属镜头代码，导出带旁白、拟音、配乐和字幕的 16:9 或 9:16 30 fps MP4 视频。内置声明式 `StyleContract`（按风格媒介特性声明全屏无底部字幕带 `subtitleMode: 'none'`、无旁白视觉节奏与跨画框门户变装 `PortalWindow`）、9 项成品自动验收门禁、免 API Key 的 Remotion Studio 试看、免费 Edge TTS、静默/按节拍 `beat-segments` 分时代配乐交叉淡化、分镜确认和局部段落重渲。
 * **[glassify](https://github.com/solplum/glassify)** — **前端界面毛玻璃化改造 Skill**
@@ -88,7 +88,7 @@
 项目内技能适配遵循通用 `SKILL.md` 规范的 Agent 环境（如 Claude Code、Codex、ZCode 等）。
 
 ### 单技能引入
-本仓库内的 `lzl-canvas`、`lzl-goole-flow`、`lzl-codex`、`lzl-advisor`、`lzl-refactor`、`lzl-testplan`、`lzl-private` 和 `lzl-dream` 可独立使用：将 `skills/` 下对应的完整技能文件夹（含脚本和引用文档，如有）放入所用 Agent 支持的技能目录，不要只复制 `SKILL.md`。详情可参阅 [lzl-canvas 使用说明](skills/lzl-canvas/README.md)、[lzl-goole-flow 使用说明](skills/lzl-goole-flow/README.md)、[lzl-codex 使用说明](skills/lzl-codex/README.md) 或 [lzl-dream 使用说明](skills/lzl-dream/README.md)。
+本仓库内的 `lzl-canvas`、`lzl-google-flow`、`lzl-codex`、`lzl-advisor`、`lzl-refactor`、`lzl-testplan`、`lzl-private` 和 `lzl-dream` 可独立使用：将 `skills/` 下对应的完整技能文件夹（含脚本和引用文档，如有）放入所用 Agent 支持的技能目录，不要只复制 `SKILL.md`。详情可参阅 [lzl-canvas 使用说明](skills/lzl-canvas/README.md)、[lzl-google-flow 使用说明](skills/lzl-google-flow/README.md)、[lzl-codex 使用说明](skills/lzl-codex/README.md) 或 [lzl-dream 使用说明](skills/lzl-dream/README.md)。
 
 使用 `lzl-private` 时告诉 Agent：
 
