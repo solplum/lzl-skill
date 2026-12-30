@@ -1,0 +1,6 @@
+interface:
+  display_name: "lzl-antigravity"
+  short_description: "从 Codex 调用 Antigravity，独立审查、排查故障或隔离实现"
+  default_prompt: "用 $lzl-antigravity 让 Antigravity 独立审查我指定的改动，由 Codex 复核证据，只读不修改。"
+policy:
+  allow_implicit_invocation: false

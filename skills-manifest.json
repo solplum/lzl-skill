@@ -24,6 +24,7 @@
     { "name": "lzl-advisor", "source": "self", "subpath": "skills/lzl-advisor" },
     { "name": "lzl-refactor", "source": "self", "subpath": "skills/lzl-refactor" },
     { "name": "lzl-codex", "source": "self", "subpath": "skills/lzl-codex" },
+    { "name": "lzl-antigravity", "source": "self", "subpath": "skills/lzl-antigravity" },
     { "name": "lzl-private", "source": "self", "subpath": "skills/lzl-private" },
     { "name": "lzl-google-flow", "source": "self", "subpath": "skills/lzl-google-flow" },
     { "name": "setup-tool", "source": "self", "subpath": "skills/setup-tool" }

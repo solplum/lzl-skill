@@ -8,7 +8,7 @@
 
 <img src="./assets/hero.jpg" alt="lzl-skill 阳光木质百宝柜" width="880" />
 
-**一套帮你把零散经验变成顺手能力的 AI 技能合集——从画画、做视频、改界面，到代码审查、周报汇报、日常记忆和传统文化探索，拉一个仓库就配齐全部 26 项轻量技能，同时连接各独立旗舰项目。**
+**一套帮你把零散经验变成顺手能力的 AI 技能合集——从画画、做视频、改界面，到代码审查、周报汇报、日常记忆和传统文化探索，拉一个仓库就配齐全部 27 项轻量技能，同时连接各独立旗舰项目。**
 
 </div>
 
@@ -39,6 +39,7 @@
 | 技能 | 什么时候找它 | 位置 |
 | :--- | :--- | :--- |
 | **lzl-advisor** | 纠结某个问题“值不值得改、该改到哪一步、由谁负责”时，先帮你算清风险和边界（不动手改代码） | [目录](./skills/lzl-advisor/SKILL.md) |
+| **lzl-antigravity** | 从 Codex 调用 Antigravity，独立审查代码与截图、比较方案、排查故障或在隔离目录中修改文件 | [用法](./skills/lzl-antigravity/README.md) |
 | **lzl-refactor** | 模块越改越乱想理顺架构时，先研究现状，给出一套配图推荐方案 | [目录](./skills/lzl-refactor/SKILL.md) |
 | **lzl-codex** | 需要让另一套擅长后端审核或音视频质检的助手客串“二审顾问”时使用 | [目录](./skills/lzl-codex/SKILL.md) |
 | **lzl-private** | 安全存好个人常用资料与密钥（独立保存在你自己的电脑和系统钥匙串里，绝不进仓库） | [目录](./skills/lzl-private/SKILL.md) |
@@ -69,9 +70,9 @@
 <details>
 <summary>安装方式与同步维护说明（点击展开）</summary>
 
-### 一次拉取全部 26 项技能
+### 一次拉取全部 27 项技能
 
-本仓库 `skills/` 目录下包含全部 26 项轻量技能与独立仓库的同步副本，兼容 Claude Code、Codex、Antigravity、ZCode 等遵循 `SKILL.md` 规范的环境：
+本仓库 `skills/` 目录下包含全部 27 项轻量技能与独立仓库的同步副本，兼容 Claude Code、Codex、Antigravity、ZCode 等遵循 `SKILL.md` 规范的环境：
 
 ```bash
 git clone https://github.com/solplum/lzl-skill.git

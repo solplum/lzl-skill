@@ -8,7 +8,7 @@
 
 <img src="./assets/hero.jpg" alt="lzl-skill Artisan Cabinet of Curiosities" width="880" />
 
-**A curated collection of practical skills for everyday AI assistants—covering fine-art image direction, code review, weekly reporting, Git safety, memory maintenance, and classical cultural tools. Clone one repo for all 26 lightweight skills, or explore the flagship standalone projects.**
+**A curated collection of practical skills for everyday AI assistants—covering fine-art image direction, code review, weekly reporting, Git safety, memory maintenance, and classical cultural tools. Clone one repo for all 27 lightweight skills, or explore the flagship standalone projects.**
 
 </div>
 
@@ -39,6 +39,7 @@
 | Skill | When to Call It | Location |
 | :--- | :--- | :--- |
 | **lzl-advisor** | Weigh project trade-offs, risks, costs, and ownership boundaries before writing code | [Folder](./skills/lzl-advisor/SKILL.md) |
+| **lzl-antigravity** | Call Antigravity from Codex to review code or screenshots, compare designs, diagnose bugs, or edit in a separate Git worktree | [Guide](./skills/lzl-antigravity/README.md) |
 | **lzl-refactor** | Study messy architecture and deliver one clear, diagrammed restructuring recommendation | [Folder](./skills/lzl-refactor/SKILL.md) |
 | **lzl-codex** | Bring in a second-opinion reviewer/advisor for backend logic or audio/video QA when requested | [Folder](./skills/lzl-codex/SKILL.md) |
 | **lzl-private** | Store personal notes and API credentials locally in your OS keychain—completely outside repositories | [Folder](./skills/lzl-private/SKILL.md) |
@@ -67,9 +68,9 @@
 <details>
 <summary>Installation &amp; Sync Tools (click to expand)</summary>
 
-### Install All 26 Skills at Once
+### Install All 27 Skills at Once
 
-All 26 skills in `skills/` follow the open `SKILL.md` standard (Claude Code, Codex, Antigravity, ZCode, and compatible tools):
+All 27 skills in `skills/` follow the open `SKILL.md` standard (Claude Code, Codex, Antigravity, ZCode, and compatible tools):
 
 ```bash
 git clone https://github.com/solplum/lzl-skill.git

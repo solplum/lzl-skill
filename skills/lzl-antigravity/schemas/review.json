@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "verdict": {"type": "string", "enum": ["approve", "request_changes", "needs_discussion", "blocked"]},
+    "summary": {"type": "string"},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "location": {"type": "string", "description": "Relative file:line, screen element or timestamp"},
+          "severity": {"type": "string", "enum": ["high", "medium", "low"]},
+          "claim": {"type": "string"},
+          "evidence": {"type": "string", "description": "Reachable trigger, observed impact and counterevidence checked"},
+          "suggested_fix": {"type": "string"}
+        },
+        "required": ["location", "severity", "claim", "evidence", "suggested_fix"]
+      }
+    },
+    "verified_checks": {"type": "array", "items": {"type": "string"}},
+    "missing_context": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["verdict", "summary", "findings", "verified_checks", "missing_context"]
+}

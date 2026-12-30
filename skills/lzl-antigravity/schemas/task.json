@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {"type": "string", "enum": ["completed", "blocked", "needs_clarification"]},
+    "summary": {"type": "string", "description": "Answer the task directly, including conclusions or changes."},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "verification": {"type": "array", "items": {"type": "string"}, "description": "Only checks actually performed, including outcomes"},
+    "blockers": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["status", "summary", "evidence", "verification", "blockers"]
+}
