@@ -15,7 +15,7 @@
 
 本技能的单模型入口只调用所选的 Gemini 模型。Astra 适合直接完成任务时，留在 Codex 即可。详见[两系模型分工与档位](references/model-routing.md)、[任务示例](references/tasks.md)和[技能说明](SKILL.md)。
 
-还要比较到验收为止的总耗时。Helium 适合频繁短任务，默认和最低档均为 `high`，可升到 `xhigh`。Neon 常规迭代用 `high`，复杂推演可用 Extra High（`xhigh`）。若主要在等 Astra 生成结果，可以考虑 Fast。构建、渲染和反复返工往往更影响交付时间。
+还要比较到验收为止的总耗时。Helium 适合频繁短任务，默认和最低档均为 `high`，可升到 `xhigh`。Neon 常规迭代用 `high`，复杂推演可用 Extra High（`xhigh`）。Astra 最低用 `medium`，若主要在等生成结果，可以保留所选强度并启用 Fast。构建、渲染和反复返工往往更影响交付时间。
 
 遇到需要反复验证的单个难题，优先考虑 Boost。能拆成独立任务时优先考虑 Swarm。每个阶段分别选推理强度，Astra 或 Neon 常规实现可用 `medium`，复杂判断可用 `high`，多种解释难以排除时再考虑更高档位。
 

@@ -91,7 +91,7 @@
 
 | 当前证据和工作 | Astra | Gemini |
 | --- | --- | --- |
-| 输入、输出和方法已知，直接核对清单 | `low` | Helium `high` |
+| 输入、输出和方法已知，直接核对清单 | `medium` | Helium `high` |
 | 有样例和测试，常规实现或局部回归 | `medium` | Helium `high` 或 Neon `medium` |
 | 多处行为相互影响，需检查设计假设、技术方案或兼容性 | `high` | Neon 或 Carbon `high` |
 | 并发时序复杂、因果链长、不同解释都能说明现象 | `xhigh` | Neon `xhigh` 或 Carbon `high` |
@@ -103,9 +103,9 @@
 
 | 模型 | 脚本可用档位 | 建议起点 |
 | --- | --- | --- |
-| [GPT-6.3 Astra](https://learn.chatgpt.com/docs/models) | `low`、`medium`、`high`、`xhigh`、`max`，另有 `ultra`、`persistent` | 常规实现 `medium`，审查、复杂视觉实现及方案比较 `high`，并发与追因 `xhigh` |
+| [GPT-6.3 Astra](https://learn.chatgpt.com/docs/models) | `medium`、`high`、`xhigh`、`max`，另有 `ultra`、`persistent` | 常规实现 `medium`，审查、复杂视觉实现及方案比较 `high`，并发与追因 `xhigh` |
 | Neon | `low`、`medium`、`high`、`xhigh` | `high` |
 | Carbon | `low`、`medium`、`high` | `high` |
 | Helium | `high`、`xhigh` | `high` |
 
-Helium 最低 `high` 是本技能的选择规则。即使客户端列出了更低档位也不使用。Neon 和 Helium 的 Extra High 在命令行中均写作 `xhigh`。需要区分复杂交错路径时，可以保持 Neon 协调者为 `high`，单独把复杂成员升到 `xhigh`。Astra 的 `max` 用于难以排除多种解释的推导。`ultra` 涉及并行委派，`persistent` 用于持续自主执行，两者都需要用户明确要求，后者还需要可自动判定的完成条件。缺输入、权限或运行环境时先解决这些问题。
+两份技能对 Astra 设定的最低推理强度为 `medium`，对 Helium 为 `high`。即使客户端提供更低档位也不使用。Fast 不改变 Astra 的推理强度。Neon 和 Helium 的 Extra High 在命令行中均写作 `xhigh`。需要区分复杂交错路径时，可以保持 Neon 协调者为 `high`，单独把复杂成员升到 `xhigh`。Astra 的 `max` 用于难以排除多种解释的推导。`ultra` 涉及并行委派，`persistent` 用于持续自主执行，两者都需要用户明确要求，后者还需要可自动判定的完成条件。缺输入、权限或运行环境时先解决这些问题。
