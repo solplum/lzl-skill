@@ -4,7 +4,7 @@
 Key guarantees:
 - Pins every mode, including `resume`, to `gpt-6.3-astra` and scales
   cost/depth via mode-aware `--effort` (`medium` for execution, `high` for advise/routine review, `xhigh` for diagnose).
-- Always passes explicit `-m` and `-c model_reasoning_effort=...` (never silently inherits global `ultra` or `persistent`).
+- Always passes explicit `-m` and `--effort` (never silently inherits global `ultra` or `persistent`).
 - Enforces sandbox policy by task mode: `advise`/`review`/`diagnose` -> `read-only`, `write` -> `workspace-write`,
   `resume` -> inherits original session sandbox (or explicit `--sandbox`) and passes `-c sandbox_mode=...`.
 - Isolates Git write tasks in `--worktree` by default unless `--in-place` is explicitly requested.
@@ -32,8 +32,8 @@ SKILL_ROOT = Path(__file__).resolve().parent.parent
 SCHEMAS_DIR = SKILL_ROOT / "schemas"
 ARTIFACTS_ROOT = Path("/tmp/lzl-codex")
 
-VALID_EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra", "persistent")
-NON_ULTRA_EFFORTS = ("low", "medium", "high", "xhigh", "max")  # Excludes ultra & persistent from silent resume inheritance
+INHERITABLE_EFFORTS = ("medium", "high", "xhigh", "max")
+VALID_EFFORTS = INHERITABLE_EFFORTS + ("ultra", "persistent")
 VALID_SANDBOXES = ("read-only", "workspace-write")
 
 CODEX_MODEL = "gpt-6.3-astra"
@@ -944,7 +944,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--effort",
         choices=VALID_EFFORTS,
         default=None,
-        help="Reasoning effort override (low/medium/high/xhigh/max, plus explicit opt-in ultra/persistent; defaults: medium for write, high for advise/review, xhigh for diagnose).",
+        help="Minimum effort is medium. Defaults to medium for write, high for advise/review, xhigh for diagnose. Ultra and persistent require explicit opt-in.",
     )
     parser.add_argument(
         "--sandbox",
@@ -1158,8 +1158,13 @@ def main() -> int:
             return fail_json(f"Cannot verify that session '{args.session_id}' used {model}. Resume refused.")
         if session_meta["model"] != model:
             return fail_json(f"Cannot resume session using '{session_meta['model']}'. Only {model} is supported.")
-        if not effort and session_meta.get("effort") in NON_ULTRA_EFFORTS:
-            effort = session_meta["effort"]
+        if not effort:
+            previous = session_meta.get("effort")
+            if previous == "low":
+                effort = "medium"
+                warnings.append("Previous Astra effort was low. Resuming at the minimum of medium.")
+            elif previous in INHERITABLE_EFFORTS:
+                effort = previous
     effort = effort or default_effort_for(args.mode, sandbox)
 
     if effort == "ultra":
@@ -1206,8 +1211,7 @@ def main() -> int:
     elif args.native_review:
         cmd.append("review")
 
-    cmd.extend(["-m", model])
-    cmd.extend(["-c", f'model_reasoning_effort="{effort}"'])
+    cmd.extend(["-m", model, "--effort", effort])
     if args.service_tier:
         cmd.extend(["--service-tier", args.service_tier])
         warnings.append("Fast requested. Actual tier depends on availability and may use more credits.")

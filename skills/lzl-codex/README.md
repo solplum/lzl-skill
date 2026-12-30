@@ -15,13 +15,13 @@
 
 本技能只调用 `gpt-6.3-astra`，保留当前 Antigravity 会话的模型设置。详见[两系模型分工与示例](references/model-routing.md)。
 
-还要比较到验收为止的总耗时。Helium 适合频繁短任务，默认和最低档均为 `high`，可升到 `xhigh`。Neon 常规迭代用 `high`，复杂推演可用 Extra High（`xhigh`）。若主要在等 Astra 生成结果，可以考虑 Fast。构建、渲染和反复返工往往更影响交付时间。新任务可在下方的预览命令中加 `--service-tier fast`，检查 `requested_service_tier`。实际执行可能增加用量。省略时沿用客户端设置，续聊不接受该参数。
+还要比较到验收为止的总耗时。Helium 适合频繁短任务，默认和最低档均为 `high`，可升到 `xhigh`。Neon 常规迭代用 `high`，复杂推演可用 Extra High（`xhigh`）。Astra 最低用 `medium`，若主要在等生成结果，可以保留所选强度并启用 Fast。构建、渲染和反复返工往往更影响交付时间。新任务可在下方的预览命令中加 `--service-tier fast`，检查 `requested_service_tier`。实际执行可能增加用量。省略时沿用客户端设置，续聊不接受该参数。
 
 遇到需要反复验证的单个难题，优先考虑 Boost。能拆成独立任务时优先考虑 Swarm。每个阶段分别选推理强度，Astra 或 Neon 常规实现可用 `medium`，复杂判断可用 `high`，多种解释难以排除时再考虑更高档位。
 
 ## 安装
 
-需要 Python 3.10 或更高版本、Git，以及已登录且可使用 GPT-6.3 Astra 的 Codex CLI。可写任务默认使用 Git 的独立工作目录（worktree），需要当前 CLI 支持 `codex exec --worktree`。
+需要 Python 3.10 或更高版本、Git，以及已登录且支持 GPT-6.3 Astra 与 `--effort` 的 Codex CLI。可写任务默认使用 Git 的独立工作目录（worktree），需要当前 CLI 支持 `codex exec --worktree`。
 
 下面是 macOS 和 Linux 的首次安装示例。从 [lzl-skill 仓库](https://github.com/solplum/lzl-skill) 根目录运行。如果使用解压后的独立技能包，请在包含 `lzl-codex/` 的目录中把第一行改为 `src=lzl-codex`。
 
