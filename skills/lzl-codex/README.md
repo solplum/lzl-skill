@@ -1,6 +1,6 @@
 # lzl-codex
 
-在 Antigravity 里按需调用 Codex CLI。GPT-6.3 Astra 可以主做一项可独立验收的工作，也可以复核 Gemini 的方案或实现。只有明确要求 Codex 参与时才会启动它。
+在 Antigravity 里按需调用 Codex CLI。GPT-6.3 Astra 可以主做一项可独立验收的工作，也可以复核 Gemini 的方案或实现。只有用户已授权 Codex 参与时才会启动它。
 
 ## 什么时候用哪个模型
 
@@ -16,6 +16,8 @@
 本技能只调用 `gpt-6.3-astra`，保留当前 Antigravity 会话的模型设置。详见[两系模型分工与示例](references/model-routing.md)。
 
 还要比较到验收为止的总耗时。Helium 适合频繁短任务，Neon 适合快速迭代。若主要在等 Astra 生成结果，可以考虑 Fast。构建、渲染和反复返工往往更影响交付时间。新任务可在下方的预览命令中加 `--service-tier fast`，检查 `requested_service_tier`。实际执行可能增加用量。省略时沿用客户端设置，续聊不接受该参数。
+
+遇到需要反复验证的单个难题，优先考虑 Boost。能拆成独立任务时优先考虑 Swarm。每个阶段分别选推理强度，常规实现可用 `medium`，复杂判断可用 `high`，多种解释难以排除时再考虑更高档位。
 
 ## 安装
 
@@ -44,7 +46,7 @@ Antigravity 的 Boost、Swarm、Teamwork 用于组织多代理工作。它们可
 
 ```bash
 python3 "$HOME/.gemini/config/skills/lzl-codex/scripts/run_codex_subagent.py" \
-  --cwd . --mode review --dry-run \
+  --cwd . --mode review --effort high --dry-run \
   --prompt "检查尚未提交的改动是否改变了接口返回格式，只读，不修改文件。"
 ```
 
