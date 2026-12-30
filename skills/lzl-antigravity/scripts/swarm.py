@@ -7,10 +7,10 @@ import agy_cli
 
 
 DEFAULTS = {
-    "routine": ("helium", "medium"),
-    "complex": ("neon", "high"),
-    "verifier": ("carbon", "high"),
-    "monitor": ("helium", "medium"),
+    "routine": "helium",
+    "complex": "neon",
+    "verifier": "carbon",
+    "monitor": "helium",
 }
 
 
@@ -22,8 +22,8 @@ def assignments(coordinator: str, overrides: list[str]) -> dict[str, str]:
             raise ValueError(f"Invalid or duplicate --role-effort {item}")
         levels[role] = level
     roles = {"coordinator": coordinator}
-    for name, (family, level) in DEFAULTS.items():
-        roles[name] = agy_cli.route("review", family, levels.get(name, level))
+    for name, family in DEFAULTS.items():
+        roles[name] = agy_cli.route("review", family, levels.get(name))
     return roles
 
 

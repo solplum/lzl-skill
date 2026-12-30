@@ -14,24 +14,51 @@ class SwarmTests(unittest.TestCase):
         self.plan = swarm.assignments("gemini-4-neon-high", [])
 
     def test_native_instructions_and_effort_overrides(self):
-        plan = swarm.assignments("gemini-4-carbon-high", ["routine=low", "complex=xhigh"])
-        self.assertEqual(plan["monitor"], "gemini-helium-medium")
+        plan = swarm.assignments("gemini-4-carbon-high", ["routine=xhigh", "complex=xhigh"])
+        self.assertEqual(plan["monitor"], "gemini-helium-high")
         self.assertEqual(plan["coordinator"], "gemini-4-carbon-high")
         brief = swarm.instruction("Check totals", plan)
-        for model in ("gemini-helium-low", "gemini-4-neon-xhigh", "gemini-4-carbon-high", "gemini-helium-medium"):
+        for model in ("gemini-helium-xhigh", "gemini-4-neon-xhigh", "gemini-4-carbon-high", "gemini-helium-high"):
             self.assertIn(model, brief)
         self.assertTrue(brief.endswith("Check totals"))
 
     def test_invalid_assignments_fail(self):
-        for flags in (["verifier=xhigh"], ["routine=high", "routine=low"], ["unknown=high"], ["complex=max"]):
+        for flags in (["verifier=xhigh"], ["routine=high", "routine=xhigh"], ["unknown=high"], ["complex=max"]):
             with self.subTest(flags=flags), self.assertRaises(ValueError):
                 swarm.assignments("gemini-4-neon-high", flags)
+
+    def test_helium_members_never_request_lower_effort(self):
+        for role in ("routine", "monitor"):
+            self.assertEqual(self.plan[role], "gemini-helium-high")
+            for level in ("low", "medium"):
+                with self.subTest(role=role, level=level), self.assertRaises(ValueError):
+                    swarm.assignments(self.plan["coordinator"], [f"{role}={level}"])
+
+    def test_legacy_pending_plan_is_blocked_before_typing(self):
+        session = {"submission": "pending", "requested_model": self.plan["coordinator"],
+                   "swarm_requested": {**self.plan, "routine": "gemini-helium-medium"}}
+        with patch.object(coordination, "inspect", return_value=session), patch.object(coordination, "terminal") as term:
+            with self.assertRaisesRegex(ValueError, "no longer allowed"):
+                coordination.submit("swarm-example", "Check totals")
+            term.assert_not_called()
+
+    def test_extra_high_and_unexpected_helium_downgrade(self):
+        plan = swarm.assignments("gemini-4-neon-high", ["complex=xhigh"])
+        board = """Swarm board "Checks"
+Roster · 3 members
+  🐝 coordinator  Gemini Neon (High)        ● working
+  🐝 complex      Gemini Neon (Extra High)  ● working
+  🐝 routine      Gemini Helium (Medium)    ○ waiting"""
+        rows = swarm.roster(board, plan)
+        self.assertEqual(rows["coordinator"]["check"], "match")
+        self.assertEqual(rows["complex"]["check"], "match")
+        self.assertEqual(rows["routine"]["check"], "mismatch")
 
     def test_mixed_roster_is_the_only_source_of_assignments(self):
         board = """Swarm board "Import checks" · 3 posts
 Roster · 4 members, 1 waiting
   🐝 coordinator  Gemini Neon (High)      ● working
-  🐝 routine      Gemini Helium (Medium)  ○ waiting
+  🐝 routine      Gemini Helium (High)  ○ waiting
   🐝 complex-a    Gemini Neon (High)      ● working
   🐝 verifier     Gemini Carbon (High)    ● working
 Posts · 3 total
@@ -58,7 +85,7 @@ Roster · 3 members, all on Gemini Neon (High)
 
     def test_boost_and_teamwork_keep_the_original_task(self):
         for mode in ("boost", "teamwork", "swarm"):
-            session = {"submission": "pending", "swarm_requested": self.plan}
+            session = {"submission": "pending", "requested_model": self.plan["coordinator"], "swarm_requested": self.plan}
             with self.subTest(mode=mode), patch.object(coordination, "inspect", return_value=session), \
                     patch.object(coordination, "wait_for", return_value="Antigravity CLI"), \
                     patch.object(coordination, "snapshot", return_value=f"> /{mode}   Native command · tab Complete"), \

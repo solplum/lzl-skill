@@ -41,14 +41,31 @@ class RunnerTests(unittest.TestCase):
     def test_models_and_permissions(self):
         self.assertEqual(agy_cli.route("review", None, None), "gemini-4-neon-high")
         self.assertEqual(agy_cli.route("diagnose", None, None), "gemini-4-carbon-high")
-        self.assertEqual(agy_cli.route("write", "helium", None), "gemini-helium-medium")
+        self.assertEqual(agy_cli.route("write", "helium", None), "gemini-helium-high")
         with self.assertRaises(ValueError):
             agy_cli.route("review", "carbon", "xhigh")
         cmd = agy_cli.command("review", "gemini-4-neon-high", 30)
         deny = json.loads(cmd[cmd.index("--settings") + 1])["permissions"]["deny"]
         self.assertTrue({"command(*)", "write_file(*)", "mcp(*)"} <= set(deny))
         with self.assertRaises(ValueError):
-            agy_cli.command("write", "gemini-helium-medium", 30, permit_check="npm test && echo extra")
+            agy_cli.command("write", "gemini-helium-high", 30, permit_check="npm test && echo extra")
+
+    def test_helium_floor_and_extra_high(self):
+        for level in ("low", "medium"):
+            with self.subTest(level=level), self.assertRaisesRegex(ValueError, "high, xhigh"):
+                self.prepare("--mode", "review", "--model", "helium", "--effort", level)
+        for model, expected in (("helium", "gemini-helium-xhigh"), ("neon", "gemini-4-neon-xhigh")):
+            plan, _ = self.prepare("--mode", "review", "--model", model, "--effort", "xhigh")
+            self.assertEqual(plan["model"], expected)
+
+    def test_refuse_legacy_low_effort_resume(self):
+        (self.base / "inputs").mkdir()
+        receipt = self.base / "summary.json"
+        receipt.write_text(json.dumps({"mode": "review", "model": "gemini-helium-medium",
+                            "conversation_id": "example", "ok": True, "cwd": str(self.root),
+                            "directory": str(self.base / "inputs")}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Unsupported original model"):
+            self.prepare("--mode", "resume", "--resume-from", str(receipt))
 
     def test_paths_and_modified_working_tree(self):
         self.source.write_text("value = 2\n", encoding="utf-8")
@@ -81,7 +98,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_exit_code_comes_from_command_status(self):
         path = self.base / "events.jsonl"
-        model = "gemini-helium-medium"
+        model = "gemini-helium-high"
         events = [
             {"event": "init", "init": {"model": model}},
             {"event": "step_update", "step_update": {"tool_name": "run_command", "state": "DONE",

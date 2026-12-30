@@ -40,7 +40,7 @@ class NativeTests(unittest.TestCase):
 
     def test_no_repeat_or_automatic_trust(self):
         for state in ("pending", "editing", "sent"):
-            with self.subTest(state=state), patch.object(native, "inspect", return_value={"submission": state}), \
+            with self.subTest(state=state), patch.object(native, "inspect", return_value={"submission": state, "requested_model": "gemini-4-neon-high"}), \
                     patch.object(native, "snapshot", return_value="Do you trust the contents of this project?"), \
                     patch.object(native, "terminal") as call:
                 with self.assertRaises(ValueError):
@@ -48,7 +48,7 @@ class NativeTests(unittest.TestCase):
                 call.assert_not_called()
 
     def test_does_not_select_similarly_named_skill(self):
-        with patch.object(native, "inspect", return_value={"submission": "pending"}), \
+        with patch.object(native, "inspect", return_value={"submission": "pending", "requested_model": "gemini-4-neon-high"}), \
                 patch.object(native, "wait_for", return_value="Antigravity CLI"), \
                 patch.object(native, "snapshot", return_value="> /boost\n> /other-boost   alias\ntab Complete"), \
                 patch.object(native.time, "sleep"), patch.object(native, "terminal") as call:

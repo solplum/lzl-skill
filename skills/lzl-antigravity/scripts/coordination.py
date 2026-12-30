@@ -92,6 +92,9 @@ def submit(run: str, brief: str) -> None:
     session = inspect(run)
     if session["submission"] != "pending":
         raise ValueError("This session already attempted submission. Inspect it instead of sending twice.")
+    saved = [session["requested_model"], *session.get("swarm_requested", {}).values()]
+    if any(model not in agy_cli.SUPPORTED.values() for model in saved):
+        raise ValueError("Saved model or effort is no longer allowed. Start a new session.")
     # The prompt appears before sign-in finishes and the native command list loads.
     view = wait_for(run, lambda s: "Do you trust" in s or (
         "? for shortcuts" in s and re.search(r"Gemini (Neon|Carbon|Helium) \(", s)), 20)

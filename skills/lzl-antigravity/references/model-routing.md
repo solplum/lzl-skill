@@ -21,7 +21,7 @@
 
 | 主要耗时 | 优先考虑 | 什么时候换选择 |
 | --- | --- | --- |
-| 大量短回合、明确的局部检查或重复编辑 | Helium，适合高频执行。按既有样例核对十几个文件可从 `medium` 开始 | 只有一处小改动时，当前会话直接做可能更快。要反复解释上下游语义时，改由 Neon 调试 |
+| 大量短回合、明确的局部检查或重复编辑 | Helium，适合高频执行。按既有样例核对十几个文件也使用 `high` | 只有一处小改动时，当前会话直接做可能更快。要反复解释上下游语义时，改由 Neon 调试 |
 | 在页面、接口和代码之间连续迭代 | Neon，兼顾反馈速度和多文件处理 | 已在 Astra 中掌握完整复现，切换要重新传材料时，保留 Astra 并考虑 Fast |
 | 必须保持 Astra 的推理深度，用户正在等待代码或分析结果 | 考虑 [Astra Fast](https://learn.chatgpt.com/docs/agent-configuration/speed)，同一模型加快生成，保持原有推理强度 | 可能多用额度。若主要时间花在构建、渲染、网络或人工确认上，加速生成收益有限 |
 | 错一次就需要重做迁移或大量返工 | 先用 Carbon 推演关键约束，或用已有可执行环境的 Astra 验证最危险的假设 | 有明确反例和测试后，再选能快速完成修改的一方。不要为了首条回复快而省掉关键检查 |
@@ -57,10 +57,10 @@
 | 角色 | 通常使用 | 何时调整 |
 | --- | --- | --- |
 | 协调者 | Neon `high` | 牵涉多个系统的约束、迁移顺序或不可逆决策时用 Carbon `high` |
-| 常规成员 `routine` | Helium `medium` | 固定清单可用 `low`，有多个例外条件用 `high` |
-| 复杂成员 `complex` | Neon `high` | 需要排除多条交错执行路径、分析难以重现的边界时用 `xhigh` |
+| 常规成员 `routine` | Helium `high` | 清单核对也保持 `high`，遇到多重例外可升到 `xhigh` |
+| 复杂成员 `complex` | Neon `high` | 需要排除多条交错执行路径、分析难以重现的边界时用 Extra High（`xhigh`） |
 | 独立验证者 `verifier` | Carbon `high` | 有确定性检查且影响小可用 `medium`。只给原始约束、产物与证据，让它独立判断 |
-| 进度监控 `monitor` | Helium `medium` | 仅在需要监控时使用，简单跟踪可用 `low` |
+| 进度监控 `monitor` | Helium `high` | 仅在需要监控时使用，最低 `high` |
 
 [Swarm 的成员模型](https://antigravity.google/docs/swarm/#worker-models-and-workspaces)通过任务说明请求分配。按需创建角色，不为了填满表格而增加成员。用原生面板核对实际型号和强度，区分按计划分配、分配不符和证据不足。
 
@@ -91,13 +91,13 @@
 
 | 当前证据和工作 | Astra | Gemini |
 | --- | --- | --- |
-| 输入、输出和方法已知，直接核对清单 | `low` | Helium `low` |
-| 有样例和测试，常规实现或局部回归 | `medium` | Helium 或 Neon `medium` |
+| 输入、输出和方法已知，直接核对清单 | `low` | Helium `high` |
+| 有样例和测试，常规实现或局部回归 | `medium` | Helium `high` 或 Neon `medium` |
 | 多处行为相互影响，需检查设计假设、技术方案或兼容性 | `high` | Neon 或 Carbon `high` |
 | 并发时序复杂、因果链长、不同解释都能说明现象 | `xhigh` | Neon `xhigh` 或 Carbon `high` |
 | 已有具体反例，仍需严密排除多种解释 | `max` | Carbon `high` 配合独立反证，或 Neon `xhigh` |
 
-例如，排查重复扣款时，先让高强度推理找出重试时序。根因确定后，按明确样例补测试可用 `medium`。修复是否改变了其他交易路径，仍由验证者用 `high` 复核。每个阶段独立选档，不让所有成员继承最高强度。缺日志、权限或运行环境时先补证据。
+例如，排查重复扣款时，先让高强度推理找出重试时序。根因确定后，按明确样例补测试时，Astra 或 Neon 可用 `medium`，Helium 仍用 `high`。修复是否改变了其他交易路径，仍由验证者用 `high` 复核。每个阶段独立选档，不让所有成员继承最高强度。缺日志、权限或运行环境时先补证据。
 
 ### 支持的档位与脚本默认值
 
@@ -106,6 +106,6 @@
 | [GPT-6.3 Astra](https://learn.chatgpt.com/docs/models) | `low`、`medium`、`high`、`xhigh`、`max`，另有 `ultra`、`persistent` | 常规实现 `medium`，审查、复杂视觉实现及方案比较 `high`，并发与追因 `xhigh` |
 | Neon | `low`、`medium`、`high`、`xhigh` | `high` |
 | Carbon | `low`、`medium`、`high` | `high` |
-| Helium | `low`、`medium`、`high`、`xhigh` | `medium` |
+| Helium | `high`、`xhigh` | `high` |
 
-规则简单时可用 `low`。有具体反例需要深挖时再提高强度。Astra 的 `max` 用于难以排除多种解释的推导。`ultra` 涉及并行委派，`persistent` 用于持续自主执行，两者都需要用户明确要求，后者还需要可自动判定的完成条件。缺输入、权限或运行环境时先解决这些问题。
+Helium 最低 `high` 是本技能的选择规则。即使客户端列出了更低档位也不使用。Neon 和 Helium 的 Extra High 在命令行中均写作 `xhigh`。需要区分复杂交错路径时，可以保持 Neon 协调者为 `high`，单独把复杂成员升到 `xhigh`。Astra 的 `max` 用于难以排除多种解释的推导。`ultra` 涉及并行委派，`persistent` 用于持续自主执行，两者都需要用户明确要求，后者还需要可自动判定的完成条件。缺输入、权限或运行环境时先解决这些问题。

@@ -11,16 +11,18 @@ import subprocess
 SCHEMAS = Path(__file__).resolve().parents[1] / "schemas"
 MODELS = {"neon": "gemini-4-neon", "carbon": "gemini-4-carbon", "helium": "gemini-helium"}
 EFFORTS = ("low", "medium", "high", "xhigh")
+ALLOWED_EFFORTS = {"neon": EFFORTS, "carbon": ("low", "medium", "high"), "helium": ("high", "xhigh")}
 SUPPORTED = {(family, level): f"{slug}-{level}" for family, slug in MODELS.items()
-             for level in EFFORTS if (family, level) != ("carbon", "xhigh")}
+             for level in ALLOWED_EFFORTS[family]}
 DEFAULTS = {"advise": "carbon", "review": "neon", "diagnose": "carbon", "write": "neon"}
 
 
 def route(mode: str, model: str | None, effort: str | None) -> str:
     family = model or DEFAULTS[mode]
-    level = effort or ("medium" if family == "helium" else "high")
+    level = effort or "high"
     if (family, level) not in SUPPORTED:
-        raise ValueError(f"Unsupported model and effort: {family} / {level}")
+        allowed = ", ".join(ALLOWED_EFFORTS.get(family, ()))
+        raise ValueError(f"Unsupported model and effort: {family} / {level}. Allowed: {allowed}")
     return SUPPORTED[family, level]
 
 
