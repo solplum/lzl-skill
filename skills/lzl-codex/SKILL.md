@@ -20,7 +20,7 @@ Antigravity 中与用户对话的助手称为主会话。主会话负责确认�
 
 **优先判断 Boost 和 Swarm。** 任务开始就识别需要独立反证的单个难题，以及有两条以上独立工作线的任务。前者优先 Boost，后者优先 Swarm，不必等第一次尝试失败。已有相关授权时主动安排，不要求用户重复点名。小改动保持单模型，缺少跨工具授权时只建议分工。
 
-**每次单独选推理强度。** 先明确这一步需要排除的错误，再决定 `--effort`。机械核对 `low`，有明确样例的实现 `medium`，需要跨模块判断时 `high`，复杂并发和相互竞争的解释才考虑 `xhigh` 或支持的更高档。Carbon 最高 `high`。诊断、实现、验证分别选档，保留用户指定的设置。把所选档位和依据说清楚，不能确定实际档位时说明。
+**每次单独选推理强度。** 先明确这一步需要排除的错误，再决定 `--effort`。Helium 默认且最低为 `high`，只允许 `high` 和 `xhigh`，包括常规执行与监控。Neon 日常跨模块判断用 `high`，复杂并发、多种解释难以排除时用 Extra High（`xhigh`）。Astra 和 Neon 的机械核对可用 `low`，有现成样例的局部实现可用 `medium`。Carbon 最高 `high`。诊断、实现、验证分别选档，保留用户指定的设置。把所选档位和依据说清楚，不能确定实际档位时说明。
 
 **预计多久能验收。** 对照指南中的速度建议，比较准备材料、生成、工具运行和返工。短而明确的高频任务优先考虑 Helium，日常多文件迭代考虑 Neon。需要 Astra 深度且主要在等生成时，可考虑 Fast。复杂决策若能避免昂贵返工，Carbon 可能更快交付。用户有时间或额度限制时说明取舍，保留必要验证。
 
@@ -36,7 +36,7 @@ Antigravity 中与用户对话的助手称为主会话。主会话负责确认�
 
 ## 在 Antigravity 中选择协作方式
 
-[Boost](https://antigravity.google/docs/boost/) 沿用当前 Antigravity 主模型和推理强度，核对实际执行者。[Swarm](https://antigravity.google/docs/swarm/) 由 Neon 或 Carbon 协调，在任务说明中指定 Helium `medium` 负责常规工作、Neon `high` 负责复杂工作、Carbon `high` 负责独立验证。根据独立任务调档，在面板核对实际分配。需要范围访谈和分阶段验收的长期项目可用 [Teamwork](https://antigravity.google/docs/teamwork/)。这是 Antigravity 的原生协作方式，与 Codex 的 Fast 和推理强度分别选择。只问建议时不启动。已有多人协作时，先核对分工和成员实际型号，避免重复调查或同时改同一文件。用户需要 Astra 独立检查时，交给它一项明确的证据核实工作，不从受委派任务中嵌套发起协作。
+[Boost](https://antigravity.google/docs/boost/) 沿用当前 Antigravity 主模型和推理强度，核对实际执行者。[Swarm](https://antigravity.google/docs/swarm/) 由 Neon 或 Carbon 协调，在任务说明中指定 Helium `high` 负责常规工作和监控、Neon `high` 负责复杂工作、Carbon `high` 负责独立验证。根据独立任务调档，在面板核对实际分配。需要范围访谈和分阶段验收的长期项目可用 [Teamwork](https://antigravity.google/docs/teamwork/)。这是 Antigravity 的原生协作方式，与 Codex 的 Fast 和推理强度分别选择。只问建议时不启动。已有多人协作时，先核对分工和成员实际型号，避免重复调查或同时改同一文件。用户需要 Astra 独立检查时，交给它一项明确的证据核实工作，不从受委派任务中嵌套发起协作。
 
 ## 确定由 Astra 参与后选择模式
 

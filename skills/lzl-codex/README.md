@@ -15,9 +15,9 @@
 
 本技能只调用 `gpt-6.3-astra`，保留当前 Antigravity 会话的模型设置。详见[两系模型分工与示例](references/model-routing.md)。
 
-还要比较到验收为止的总耗时。Helium 适合频繁短任务，Neon 适合快速迭代。若主要在等 Astra 生成结果，可以考虑 Fast。构建、渲染和反复返工往往更影响交付时间。新任务可在下方的预览命令中加 `--service-tier fast`，检查 `requested_service_tier`。实际执行可能增加用量。省略时沿用客户端设置，续聊不接受该参数。
+还要比较到验收为止的总耗时。Helium 适合频繁短任务，默认和最低档均为 `high`，可升到 `xhigh`。Neon 常规迭代用 `high`，复杂推演可用 Extra High（`xhigh`）。若主要在等 Astra 生成结果，可以考虑 Fast。构建、渲染和反复返工往往更影响交付时间。新任务可在下方的预览命令中加 `--service-tier fast`，检查 `requested_service_tier`。实际执行可能增加用量。省略时沿用客户端设置，续聊不接受该参数。
 
-遇到需要反复验证的单个难题，优先考虑 Boost。能拆成独立任务时优先考虑 Swarm。每个阶段分别选推理强度，常规实现可用 `medium`，复杂判断可用 `high`，多种解释难以排除时再考虑更高档位。
+遇到需要反复验证的单个难题，优先考虑 Boost。能拆成独立任务时优先考虑 Swarm。每个阶段分别选推理强度，Astra 或 Neon 常规实现可用 `medium`，复杂判断可用 `high`，多种解释难以排除时再考虑更高档位。
 
 ## 安装
 
