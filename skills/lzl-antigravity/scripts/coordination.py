@@ -14,6 +14,7 @@ import sys
 import time
 
 import agy_cli
+import swarm
 
 MODES = ("boost", "swarm", "teamwork")
 PANE = "native:0.0"
@@ -32,12 +33,13 @@ def snapshot(run: str, history: int = 0) -> str:
     return terminal(run, "capture-pane", "-p", "-t", PANE, *start).strip()
 
 
-def indicators(view: str) -> dict:
+def indicators(view: str, observed: dict | None = None) -> dict:
     # An idle composer can coexist with active workers. Do not infer task success.
     footer = view.splitlines()[-1] if view else ""
     count = re.search(r"(\d+) subagents? · /agents", footer)
     members = set(re.findall(r"Agent\(.+?\) · Gemini ([\w-]+)", view))
     members.update(re.findall(r"Roster · .*?all on Gemini ([\w-]+)", view))
+    members.update(row["model"] for row in (observed or {}).values() if row["model"])
     if "needs you" in footer or "Do you trust the contents" in view or re.search(r"(?m)^Question \d+/\d+:", view):
         state = "needs_input"
     elif "Swarm board " in view and "Roster · " in view:
@@ -54,12 +56,16 @@ def indicators(view: str) -> dict:
 
 
 def inspect(run: str, history: int = 0) -> dict:
-    state, model = terminal(run, "display-message", "-p", "-t", PANE,
-                            "#{@submission}|#{@requested_model}").strip().split("|")
+    state, model, plan = terminal(run, "display-message", "-p", "-t", PANE,
+                                 "#{@submission}|#{@requested_model}|#{@swarm_roles}").strip().split("|")
     view = snapshot(run)
     data = snapshot(run, history) if history else view
-    return {"run": run, "mode": run.split("-")[0], "submission": state,
-            "requested_model": model or None, **indicators(view),
+    extra = {}
+    if run.startswith("swarm-"):
+        roles = json.loads(plan) if plan else {}
+        extra = {"swarm_requested": roles, "swarm_observed": swarm.roster(view, roles)}
+    return {"run": run, "mode": run.split("-")[0], "submission": state, **extra,
+            "requested_model": model or None, **indicators(view, extra.get("swarm_observed")),
             "screen": re.sub(r"[^\s@]+@[^\s@]+\.[^\s@]+", "[account]", data)}
 
 
@@ -83,7 +89,8 @@ def task(value: str) -> str:
 
 
 def submit(run: str, brief: str) -> None:
-    if inspect(run)["submission"] != "pending":
+    session = inspect(run)
+    if session["submission"] != "pending":
         raise ValueError("This session already attempted submission. Inspect it instead of sending twice.")
     # The prompt appears before sign-in finishes and the native command list loads.
     view = wait_for(run, lambda s: "Do you trust" in s or (
@@ -91,6 +98,10 @@ def submit(run: str, brief: str) -> None:
     if "Do you trust" in view or "Antigravity CLI" not in view:
         raise ValueError("Workspace or login needs attention. Attach first, then submit when ready.")
     native = "/" + run.split("-")[0]
+    if native == "/swarm":
+        if not session["swarm_requested"]:
+            raise ValueError("Missing Swarm role assignments. Inspect the original session.")
+        brief = swarm.instruction(brief, session["swarm_requested"])
     # Require native command completion before typing the task. Never submit as plain chat.
     terminal(run, "set-option", "-t", "native", "@submission", "editing")
     # An open completion list can stay stale as account features load. Reopen it
@@ -145,6 +156,8 @@ def arguments() -> argparse.Namespace:
     start.add_argument("--cwd", required=True, type=Path)
     start.add_argument("--model", required=True, choices=agy_cli.MODELS)
     start.add_argument("--effort", choices=agy_cli.EFFORTS)
+    start.add_argument("--role-effort", action="append", default=[], metavar="ROLE=LEVEL",
+                       help="Swarm only. Override effort for routine, complex, verifier or monitor.")
     start.add_argument("--write", action="store_true", help="Permit normal interactive workspace edits and commands")
     start.add_argument("--dry-run", action="store_true")
     start.add_argument("--prompt", required=True, help="One task or '-' to read from stdin")
@@ -165,15 +178,24 @@ def main() -> int:
         if args.action == "start":
             brief = task(args.prompt)
             cmd = launch_options(args)
+            model = cmd[cmd.index("--model") + 1]
+            if args.role_effort and args.mode != "swarm":
+                raise ValueError("--role-effort is only available in Swarm")
+            roles = swarm.assignments(model, args.role_effort) if args.mode == "swarm" else None
             if args.dry_run:
-                print(json.dumps({"dry_run": True, "native": "/" + args.mode, "tmux_args": cmd}))
+                preview = {"dry_run": True, "native": "/" + args.mode, "tmux_args": cmd}
+                if roles:
+                    preview["swarm_requested"] = roles
+                print(json.dumps(preview))
                 return 0
             for binary in ("agy", "tmux"):
                 if not shutil.which(binary):
                     raise ValueError(f"Missing executable: {binary}")
             run = args.mode + "-" + secrets.token_hex(10)
             terminal(run, *cmd)
-            terminal(run, "set-option", "-t", "native", "@requested_model", cmd[cmd.index("--model") + 1])
+            terminal(run, "set-option", "-t", "native", "@requested_model", model)
+            if roles:
+                terminal(run, "set-option", "-t", "native", "@swarm_roles", json.dumps(roles))
             terminal(run, "set-option", "-t", "native", "@submission", "pending")
             submit(run, brief)
         else:

@@ -1,14 +1,14 @@
 ---
 name: lzl-antigravity
 description: >-
-  用户明确调用 lzl-antigravity 或明确要求 Codex 调用 Antigravity CLI（agy）时使用。
+  在 Codex 中调用 Antigravity CLI（agy）。适用于用户点名本技能、需要多轮独立反证的难题或有多个可并行方向的任务。
   比较 GPT-6.3 Astra 和 Gemini Carbon、Neon、Helium 的分工，按需让 Gemini 比较方案、审查代码或截图、排障或独立实现。
   支持发起和跟踪原生 Boost、Swarm、Teamwork。仅讨论选型、安装或维护本技能时不发起模型请求。
 ---
 
 # 从 Codex 调用 Antigravity
 
-Codex 负责理解需求、筛选可分享的材料、集成和验收。只有用户要求 Antigravity 实际参与时才启动 `agy`。只授权审查就保持只读。
+Codex 负责理解需求、筛选可分享的材料、集成和验收。只有用户已授权 Antigravity 参与及相应材料范围时才启动 `agy`。只授权审查就保持只读。
 
 ## 先比较两边的模型
 
@@ -16,7 +16,11 @@ Codex 负责理解需求、筛选可分享的材料、集成和验收。只有�
 
 1. 明确要交付的结果和能判断成败的证据。多种约束下推演方案优先考虑 Carbon，需要复现问题、实现修复并反复验证时考虑 Astra，已有项目的日常调试和界面迭代考虑 Neon，规则和样例齐全的批量工作考虑 Helium。
 2. 在最合适的两个候选之间比较。谁有所需的代码版本、运行环境、画面或日志？另一方具体能排除什么风险？说明分工时给出选择依据，以及什么新证据会改变选择。避免按前后端、写作风格或当前所在工具固定分工。
-3. 当前会话可以直接完成且用户未要求另一方参与时，留在当前会话。仅询问选型时给建议，不调用模型。用户明确指定模型、任务或只读范围时按要求执行。若有更好的分工可说明理由，不擅自换模型或扩大权限。跨工具时只委派可独立验证的部分，受委派者不再反向调用。
+3. 能直接完成并验证的小任务通常留在当前会话。仅询问选型时给建议，不调用模型。用户明确指定模型、任务或只读范围时按要求执行。若有更好的分工可说明理由，不擅自换模型或扩大权限。跨工具时只委派可独立验证的部分，受委派者不再反向调用。
+
+**优先判断 Boost 和 Swarm。** 任务开始就识别需要独立反证的单个难题，以及有两条以上独立工作线的任务。前者优先 Boost，后者优先 Swarm，不必等第一次尝试失败。已有相关授权时主动安排，不要求用户重复点名。小改动保持单模型，缺少跨工具授权时只建议分工。
+
+**每次单独选推理强度。** 先明确这一步需要排除的错误，再决定 `--effort`。机械核对 `low`，有明确样例的实现 `medium`，需要跨模块判断时 `high`，复杂并发和相互竞争的解释才考虑 `xhigh` 或支持的更高档。Carbon 最高 `high`。诊断、实现、验证分别选档，保留用户指定的设置。把所选档位和依据说清楚，不能确定实际档位时说明。
 
 **预计多久能验收。** 对照指南中的速度建议，比较准备材料、生成、工具运行和返工。短而明确的高频任务优先考虑 Helium，日常多文件迭代考虑 Neon。需要 Astra 深度且主要在等生成时，可考虑 Fast。复杂决策若能避免昂贵返工，Carbon 可能更快交付。用户有时间或额度限制时说明取舍，保留必要验证。
 
@@ -28,7 +32,10 @@ Codex 负责理解需求、筛选可分享的材料、集成和验收。只有�
 
 ## 原生多代理协作
 
-明确要求发起或跟踪 Boost、Swarm、Teamwork 时，先读[协作任务指南](references/coordination.md)，改用 [coordination.py](scripts/coordination.py)。单模型脚本禁用了斜杠命令，不能用它发送这三种任务。单个棘手问题需要多轮反证选 Boost，独立工作可并行选 Swarm，多里程碑和范围访谈选 Teamwork。三者都可能增加用量。
+发起或跟踪已授权的 Boost、Swarm，或用户明确要求的 Teamwork 时，先读[协作任务指南](references/coordination.md)，改用 [coordination.py](scripts/coordination.py)。单模型脚本禁用了斜杠命令，不能用它发送这三种任务。单个棘手问题需要多轮反证选 Boost，独立工作可并行选 Swarm，多里程碑和范围访谈选 Teamwork。三者都可能增加用量。
+
+- **Boost** 按 Antigravity 主模型和本轮 `--effort` 发起，不注入成员分配规则。查看实际成员，不能把继承当成保证。
+- **Swarm** 默认用 Neon `high` 协调，复杂架构取舍选 Carbon `high`。脚本会请求 Helium `medium` 负责常规工作、Neon `high` 负责复杂工作、Carbon `high` 独立验证。必要时用 `--role-effort complex=xhigh` 等参数单独调档。执行前明确哪些角色有实际任务，启动后用 `board` 核实 `swarm_observed`，发现偏差及时报告。
 
 1. 先核对授权目录、账号与成员型号限制。原生调度可能使用和入口不同的型号。没有写入授权就不要加 `--write`。需要写入时使用已授权的独立工作副本。
 2. 使用 `start` 发起一次，保留 `run`。持续用 `status` 核实代理、消息、待确认事项和结果。Swarm 需要时打开 `board`。遇到范围、信任或权限选择时保留现场，转述给用户，不代为确认。
@@ -36,7 +43,7 @@ Codex 负责理解需求、筛选可分享的材料、集成和验收。只有�
 
 ## 单模型调用的模式
 
-除续聊外，按分工显式传 `--model`，再按要做的工作选 `--mode`。下面列出脚本省略参数时的默认值。同一种模式可以由不同模型承担，例如审查回滚顺序选 `--mode review --model carbon`，对照清单核对文件选 `--mode review --model helium`。
+除续聊外，按分工显式传 `--model` 和 `--effort`，再按要做的工作选 `--mode`。下面列出脚本省略参数时的默认值。同一种模式可以由不同模型承担，例如审查回滚顺序选 `--mode review --model carbon`，对照清单核对文件选 `--mode review --model helium`。
 
 | 需求 | 模式 | 默认模型与强度 | 交付 |
 | --- | --- | --- | --- |
@@ -61,7 +68,7 @@ Codex 负责理解需求、筛选可分享的材料、集成和验收。只有�
 
 ```bash
 runner="$HOME/.agents/skills/lzl-antigravity/scripts/run_antigravity_subagent.py"
-python3 "$runner" --mode review --model neon --cwd . --file src/search.py --file tests/test_search.py \
+python3 "$runner" --mode review --model neon --effort high --cwd . --file src/search.py --file tests/test_search.py \
   --prompt "独立核对搜索结果为空时的行为，给出证据和仍需验证的条件。"
 ```
 

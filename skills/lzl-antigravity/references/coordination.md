@@ -2,7 +2,7 @@
 
 ## 何时启动
 
-用户明确要求多代理协作时，按任务结构选择。普通检查继续用单模型入口。多代理会额外消耗额度，也可能增加等待时间。启动前核对账号、预算、可分享的整个目录、是否授权写入，以及验收目标。
+任务开始时就根据结构评估 Boost 或 Swarm。已获相应协作授权时主动使用，普通检查继续用单模型入口。Teamwork 仍需用户明确要求。多代理会额外消耗额度，也可能增加等待时间。启动前核对账号、预算、可分享的整个目录、是否授权写入，以及验收目标。
 
 | 原生命令 | 值得用的场景 | 交付前核实 |
 | --- | --- | --- |
@@ -10,7 +10,25 @@
 | [Swarm](https://antigravity.google/docs/swarm/) · `/swarm` | 多个独立组件、测试套件或调查方向能并行。先划分文件归属和公共接口 | 在面板核对成员、消息和验证者结论。合并后检查跨模块兼容性 |
 | [Teamwork](https://antigravity.google/docs/teamwork/) · `/teamwork` | 跨阶段迁移等长任务，需要范围访谈、独立项目目录、里程碑与逐项验收 | 先确认目标、目录和不可省略的检查。逐个核对里程碑和最终产物 |
 
-三种模式由 Antigravity 原生调度。脚本只能指定入口模型，内部成员可能采用不同型号。若用户严格限定全体成员的型号，未确认能满足时不要启动。需要全程固定单模型时，先向用户说明差异。
+### Swarm 如何按角色分配
+
+[原生 Swarm](https://antigravity.google/docs/swarm/#worker-models-and-workspaces) 允许在请求中指定成员模型。脚本在发送时自动加入分工要求。任务描述明确哪些工作可独立完成，按需创建成员。协调者由 `--model` 和 `--effort` 选择，其他成员按下表请求。单独调档不改变其他角色。
+
+| 成员名 | 用途 | 通常选择 |
+| --- | --- | --- |
+| `coordinator` | 拆分任务、控制冲突并汇总 | Neon high，复杂方案选 Carbon high |
+| `routine` 或 `routine-*` | 查找资料、按样例修改、核对清单 | Helium medium |
+| `complex` 或 `complex-*` | 复杂实现、排查跨模块问题 | Neon high |
+| `verifier` | 独立复核约束、差异和结果 | Carbon high |
+| `monitor` | 必要时跟踪阻塞 | Helium medium |
+
+`--role-effort` 只接受 Swarm 的成员角色，按需重复使用。例如 `--role-effort routine=low --role-effort complex=xhigh` 用于清单核对和并发反例分析同时进行的任务。Carbon 不支持 `xhigh`。重复覆盖同一角色、错误型号档位组合会在启动前报错。续接尚未发送的会话时沿用启动时的分工。
+
+预览和状态的 `swarm_requested` 是目标分配。打开 Swarm 面板后，在 `swarm_observed` 逐项核对实际型号和强度。`match` 表示两项均一致，`mismatch` 表示不一致，`unverified` 表示缺少可比较的证据。只有面板中当前可见的成员会列出。空表、未出现的验证者、任务文本中的型号都不能证明分配成功。出现偏差先检查面板，不能静默改用其他型号或擅自重发。验证者可能在其他成员交付后才加入，注意在成员退出前保留必要记录。
+
+### Boost 和 Teamwork
+
+Boost 沿用本次 Antigravity 主模型和强度，脚本不指定子角色。Teamwork 保持原生调度。内部成员仍可能使用其他型号。若用户严格限定全体成员的型号，未确认能满足时不要启动。需要全程固定单模型时，先向用户说明差异。
 
 ## 依赖与权限
 
@@ -26,10 +44,10 @@
 
 ```bash
 tool="$HOME/.agents/skills/lzl-antigravity/scripts/coordination.py"
-python3 "$tool" start --mode boost --model carbon --cwd . --dry-run \
+python3 "$tool" start --mode boost --model carbon --effort high --cwd . --dry-run \
   --prompt "只读分析并发提交造成重复扣款的条件，独立复核反例。"
-python3 "$tool" start --mode swarm --model neon --cwd . --dry-run \
-  --prompt "分别检查导入器、导出器和兼容测试，验证者核对字段约定。只读。"
+python3 "$tool" start --mode swarm --model neon --effort high --role-effort complex=xhigh --cwd . --dry-run \
+  --prompt "只读。routine 核对字段清单，complex 分析导入导出顺序导致的数据覆盖，verifier 独立检查反例。"
 python3 "$tool" start --mode teamwork --model neon --cwd . --dry-run \
   --prompt "规划新旧客户端迁移，先就里程碑和验收条件提问，等用户确认。"
 ```

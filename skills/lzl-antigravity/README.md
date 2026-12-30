@@ -17,6 +17,8 @@
 
 还要比较到验收为止的总耗时。Helium 适合频繁短任务，Neon 适合快速迭代。若主要在等 Astra 生成结果，可以考虑 Fast。构建、渲染和反复返工往往更影响交付时间。
 
+遇到需要反复验证的单个难题，优先考虑 Boost。能拆成独立任务时优先考虑 Swarm。每个阶段分别选推理强度，常规实现可用 `medium`，复杂判断可用 `high`，多种解释难以排除时再考虑更高档位。
+
 ## 安装
 
 需要 Python 3.10 以上、Git，以及已登录的 Antigravity CLI。已在 macOS 和 `agy 1.6.5` 上测试。执行 `agy models` 检查账号可用型号。单模型脚本依赖 [CLI 的非交互模式](https://antigravity.google/docs/cli/headless/)、结构化输出、会话级权限和 `--no-server`，本机参数以 `agy --help` 为准。
@@ -40,7 +42,7 @@ fi
 
 ## 原生多代理协作
 
-授权后可从 Codex 发起和跟踪 Antigravity 的 Boost、Swarm 和 Teamwork。使用单独的 `coordination.py` 入口，需要 tmux。支持查看进度、切换 Swarm 面板、处理 Teamwork 访谈和结束会话。入口模型不能保证所有成员使用同一型号。详见[协作任务指南](references/coordination.md)。
+授权后可从 Codex 发起和跟踪 Antigravity 的 Boost、Swarm 和 Teamwork。使用单独的 `coordination.py` 入口，需要 tmux。支持查看进度、切换 Swarm 面板、处理 Teamwork 访谈和结束会话。Boost 沿用主模型。Swarm 按角色请求模型和推理强度，支持在面板逐项核对。详见[协作任务指南](references/coordination.md)。
 
 ## 单模型调用预览
 
@@ -48,20 +50,20 @@ fi
 
 ```bash
 runner="$HOME/.agents/skills/lzl-antigravity/scripts/run_antigravity_subagent.py"
-python3 "$runner" --mode advise --model carbon --cwd . --dry-run \
+python3 "$runner" --mode advise --model carbon --effort high --cwd . --dry-run \
   --prompt "比较两种兼容旧客户端的接口迁移方案。"
 ```
 
 预期 `model` 为 `gemini-4-carbon-high`。实际调用时去掉 `--dry-run`。以下命令相互独立，按需要选用并替换示例路径。也可以用 `--prompt-file` 读取说明，或用 `--prompt -` 从标准输入读取。
 
 ```bash
-python3 "$runner" --mode review --model neon --cwd . --file src/search.py --file tests/test_search.py \
+python3 "$runner" --mode review --model neon --effort high --cwd . --file src/search.py --file tests/test_search.py \
   --prompt "检查空结果和重复请求的处理是否符合测试约定。"
 
-python3 "$runner" --mode diagnose --model carbon --cwd . --file logs/example.txt --file src/search.py \
+python3 "$runner" --mode diagnose --model carbon --effort high --cwd . --file logs/example.txt --file src/search.py \
   --prompt "根据脱敏的时序日志区分缓存与响应乱序，给出验证办法。"
 
-python3 "$runner" --mode write --model helium --cwd . --allow tests/test_search.py \
+python3 "$runner" --mode write --model helium --effort medium --cwd . --allow tests/test_search.py \
   --prompt "只给搜索组件补充空结果测试，不修改实现。"
 
 python3 "$runner" --mode resume --cwd . --resume-from "$summary_file" \
