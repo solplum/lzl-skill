@@ -20,9 +20,15 @@ Antigravity 中与用户对话的助手称为主会话。主会话负责确认�
 
 **优先判断 Boost 和 Swarm。** 任务开始就识别需要独立反证的单个难题，以及有两条以上独立工作线的任务。前者优先 Boost，后者优先 Swarm，不必等第一次尝试失败。已有相关授权时主动安排，不要求用户重复点名。小改动保持单模型，缺少跨工具授权时只建议分工。
 
-**每次单独选推理强度。** 先明确这一步需要排除的错误，再决定 `--effort`。Astra 最低用 `medium`，启用 Fast 时也遵守这一下限。Helium 默认且最低为 `high`，只允许 `high` 和 `xhigh`，包括常规执行与监控。Neon 日常跨模块判断用 `high`，复杂并发、多种解释难以排除时用 Extra High（`xhigh`）。Neon 核对清单可用 `low`，按样例实现可用 `medium`。Carbon 最高 `high`。诊断、实现、验证分别选档，保留用户指定的设置。把所选档位和依据说清楚，不能确定实际档位时说明。
+**逐阶段选择推理强度。** 结合可验证的风险显式指定 `--effort`，报告实际档位和选择依据。
 
-**预计多久能验收。** 对照指南中的速度建议，比较准备材料、生成、工具运行和返工。短而明确的高频任务优先考虑 Helium，日常多文件迭代考虑 Neon。需要 Astra 深度且主要在等生成时，可考虑 Fast。复杂决策若能避免昂贵返工，Carbon 可能更快交付。用户有时间或额度限制时说明取舍，保留必要验证。
+- Astra 实现业务逻辑、审查和方案比较从 `high` 开始。仅对清单核对、按样例补测试等规则明确的机械工作显式用 `medium`，这是最低档。复杂时序和根因追踪用 `xhigh`。
+- Neon 日常开发用 `high`。大型功能的核心实现、复杂重构、并发推演与疑难排障优先 Extra High（`xhigh`）。清单核对可用 `low`，按样例实现可用 `medium`。
+- Carbon 负责多约束推演和独立验证，最高 `high`。Helium 用于高频、规则清晰的工作和监控，默认且最低 `high`，可用 `xhigh`。
+
+**优先使用 Fast。** 已获准增加用量时，用户正在等 Astra 开发、排障、审查或反复迭代，或其输出决定下一步能否开始，就主动请求 Fast，保留推理强度，无需等到首次响应慢才启用。短小核对、非紧急后台任务、额度受限或主要在等构建、渲染和网络时不额外请求。遵守用户的速度设置，不改全局偏好。
+
+**先逐条复审，再决定修复。** 单模型、原生协作和续聊中报告的问题都先列为待核实。即使已授权修复，也先只读审查。主会话逐条回到原始证据，主动找反例，核实实际影响、与任务的关系和修复代价。只有证据成立、确有收益且收益大于成本和回归风险的项，才能在授权范围内修复。按原编号记录证据和取舍，复测已修项。只要求审查时不改文件。
 
 ## 在 Antigravity 中安排 Astra 的工作
 
@@ -36,35 +42,35 @@ Antigravity 中与用户对话的助手称为主会话。主会话负责确认�
 
 ## 在 Antigravity 中选择协作方式
 
-[Boost](https://antigravity.google/docs/boost/) 沿用当前 Antigravity 主模型和推理强度，核对实际执行者。[Swarm](https://antigravity.google/docs/swarm/) 由 Neon 或 Carbon 协调，在任务说明中指定 Helium `high` 负责常规工作和监控、Neon `high` 负责复杂工作、Carbon `high` 负责独立验证。根据独立任务调档，在面板核对实际分配。需要范围访谈和分阶段验收的长期项目可用 [Teamwork](https://antigravity.google/docs/teamwork/)。这是 Antigravity 的原生协作方式，与 Codex 的 Fast 和推理强度分别选择。只问建议时不启动。已有多人协作时，先核对分工和成员实际型号，避免重复调查或同时改同一文件。用户需要 Astra 独立检查时，交给它一项明确的证据核实工作，不从受委派任务中嵌套发起协作。
+[Boost](https://antigravity.google/docs/boost/) 沿用当前 Antigravity 主模型和推理强度，核对实际执行者。[Swarm](https://antigravity.google/docs/swarm/) 由 Neon 或 Carbon 协调，在任务说明中指定 Helium `high` 负责常规工作和监控、Neon `xhigh` 负责核心实现和复杂分析、Carbon `high` 负责独立验证。根据独立任务调档，在面板核对实际分配。需要范围访谈和分阶段验收的长期项目可用 [Teamwork](https://antigravity.google/docs/teamwork/)。这是 Antigravity 的原生协作方式，与 Codex 的 Fast 和推理强度分别选择。只问建议时不启动。已有多人协作时，先核对分工和成员实际型号，避免重复调查或同时改同一文件。用户需要 Astra 独立检查时，交给它一项明确的证据核实工作，不从受委派任务中嵌套发起协作。
 
 ## 确定由 Astra 参与后选择模式
 
-所有调用固定使用 `gpt-6.3-astra`。新任务显式传 `--effort`。下表是省略参数时的默认值。例如同为 `write`，按样例补测试用 `medium`，实现并验证并发控制可用 `xhigh`。
+所有调用固定使用 `gpt-6.3-astra`。新任务显式传 `--effort`。下表是省略参数时的默认值。例如同为 `write`，业务功能用 `high`，按样例补测试可显式用 `medium`，并发控制用 `xhigh`。
 
 | 用户需要什么 | 模式 | 默认强度 | 权限与[模板](references/brief-templates.md) |
 | --- | --- | --- | --- |
 | 选择方案，评估取舍 | `advise` | `high` | 只读，G |
 | 审查代码、既有设计或媒体 | `review` | `high` | 只读，A、B 或 H |
 | 查明已发生的故障 | `diagnose` | `xhigh` | 只读，C |
-| 完成明确授权的实现或测试 | `write` | `medium` | 可写，D 或 I |
+| 完成明确授权的实现或测试 | `write` | `high` | 可写，D 或 I |
 | 追问关键分歧，或修正已有实现 | `resume` | 沿用原会话的常规档位 | 核对原目录和权限，最多一次，追问用 E |
 
-清单核对和小型改动用 `medium`，复杂实现及模板 I 用 `high`，核心并发或事务审查用 `xhigh`，复杂推导可用 `max`。只有用户明确要求才可使用 `ultra` 或 `persistent`，续聊不会自动继承这两档。后者还需要可自动验证的目标和足够的 `--timeout`。
+即使改动很小，涉及业务判断也从 `high` 开始。模板 I 用 `high`，核心并发或事务审查用 `xhigh`，复杂推导可用 `max`。只有用户明确要求才可使用 `ultra` 或 `persistent`，续聊不会自动继承这两档。后者还需要可自动验证的目标和足够的 `--timeout`。
 
 ### 本次任务使用 Fast
 
-用户已选择 Fast 或明确允许本次额外用量时，新任务可加 `--service-tier fast`，保持原 `--effort`。续聊不传该参数。省略时沿用客户端配置，不更改全局偏好。`requested_service_tier` 只记录本次显式请求，空值代表未覆盖。客户端拒绝时报告错误，不自动换档重试。
+满足上述 Fast 条件时，新任务直接加 `--service-tier fast`，保留原 `--effort`。续聊不传该参数。省略时沿用客户端配置，不更改全局偏好。`requested_service_tier` 只记录本次显式请求，空值代表未覆盖。客户端拒绝时报告错误，不自动换档重试。
 
 ## 调用脚本
 
 按任务选取一份模板，填写目标、材料版本、已确认的条件、待验证的假设、允许范围和验收方法。只分享必要且获准提供的材料。缺少关键输入时先补齐，无法取得时说明限制。
 
-从本技能所在目录找到 [scripts/run_codex_subagent.py](scripts/run_codex_subagent.py)。下面的示例使用默认安装位置，在项目目录中运行。其他安装方式请使用实际脚本路径。
+从本技能所在目录找到 [scripts/run_codex_subagent.py](scripts/run_codex_subagent.py)。下面预览一次已允许 Fast 的交互审查，使用默认安装位置，在项目目录中运行。其他安装方式请使用实际脚本路径。
 
 ```bash
 runner="$HOME/.gemini/config/skills/lzl-codex/scripts/run_codex_subagent.py"
-python3 "$runner" --mode review --cwd . --effort xhigh \
+python3 "$runner" --mode review --cwd . --effort xhigh --service-tier fast \
   --prompt "只读审查当前未提交改动。检查重试是否会重复扣减库存，给出触发条件和证据。" \
   --dry-run
 ```
@@ -81,7 +87,7 @@ python3 "$runner" --mode review --cwd . --effort xhigh \
 先检查 `summary.json` 的 `ok`、`error`、`warnings` 和 `result`。调用成功只表示脚本收到输出。按[复核指南](references/review-triage-rubric.md)判断任务是否完成。
 
 - **建议或诊断**需核对关键前提。若两种解释都合理，请找一个会产生不同结果的输入来检验。
-- **审查**需复核每项发现。脚本的 `pre_audit` 只提示需要检查的位置。没有发现也要检查覆盖范围。五条及以上发现，或主会话刚编写的代码有发现时，按模板 F 安排独立只读复核。
+- **审查**按[逐条复审规则](references/model-routing.md#审查问题如何进入修复范围)执行。`pre_audit` 只提示待核项。原生审查返回文本时手动编号。五条及以上发现，或主会话刚编写的代码有发现时，按模板 F 安排独立只读复核。
 - **实现**需核对实际改动、补丁和新增文件，保护已有工作。主会话合入后在实际项目中运行验收，确认改动已保留后再清理本次临时工作目录。
 
 向用户说明结论、分工理由、模式和推理强度、关键证据、实际改动及未验证项。需要继续会话时保留会话标识。公开分享结果前移除本机路径、会话标识、凭证和未经授权的项目内容。

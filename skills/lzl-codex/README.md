@@ -15,9 +15,11 @@
 
 本技能只调用 `gpt-6.3-astra`，保留当前 Antigravity 会话的模型设置。详见[两系模型分工与示例](references/model-routing.md)。
 
-还要比较到验收为止的总耗时。Helium 适合频繁短任务，默认和最低档均为 `high`，可升到 `xhigh`。Neon 常规迭代用 `high`，复杂推演可用 Extra High（`xhigh`）。Astra 最低用 `medium`，若主要在等生成结果，可以保留所选强度并启用 Fast。构建、渲染和反复返工往往更影响交付时间。新任务可在下方的预览命令中加 `--service-tier fast`，检查 `requested_service_tier`。实际执行可能增加用量。省略时沿用客户端设置，续聊不接受该参数。
+Astra 写入默认 `high`，业务逻辑从这一档起步。按清单执行或照样例补测试可显式用 `medium`，这是最低档。Neon 日常开发用 `high`，大型功能的核心实现、复杂重构和疑难排障优先 Extra High（`xhigh`）。Helium 默认且最低 `high`，可升到 `xhigh`。
 
-遇到需要反复验证的单个难题，优先考虑 Boost。能拆成独立任务时优先考虑 Swarm。每个阶段分别选推理强度，Astra 或 Neon 常规实现可用 `medium`，复杂判断可用 `high`，多种解释难以排除时再考虑更高档位。
+已允许额外用量时，交互开发、排障、审查和阻塞后续工作的 Astra 任务优先用 Fast，保持原推理强度。短小任务、非紧急后台工作或主要在等构建时不额外请求。单个难题需要独立反证时优先 Boost，多个方向可以独立推进时优先 Swarm。
+
+审查发现一律逐条复审。核实触发条件、反证和真实影响，衡量修复成本及回归风险。仅在已授权时修复确实值得处理的问题，并逐项验证。
 
 ## 安装
 
@@ -46,11 +48,11 @@ Antigravity 的 Boost、Swarm、Teamwork 用于组织多代理工作。它们可
 
 ```bash
 python3 "$HOME/.gemini/config/skills/lzl-codex/scripts/run_codex_subagent.py" \
-  --cwd . --mode review --effort high --dry-run \
+  --cwd . --mode review --effort high --service-tier fast --dry-run \
   --prompt "检查尚未提交的改动是否改变了接口返回格式，只读，不修改文件。"
 ```
 
-预期输出包含 `"model": "gpt-6.3-astra"`、`"effort": "high"` 和 `"sandbox": "read-only"`。
+预期输出包含 `"model": "gpt-6.3-astra"`、`"effort": "high"`、`"sandbox": "read-only"` 和 `"requested_service_tier": "fast"`。实际执行可能增加用量。未获准使用 Fast 时去掉 `--service-tier fast`，脚本沿用客户端设置。续聊不接受该参数。
 
 在 Antigravity 对话中可以直接这样说。
 

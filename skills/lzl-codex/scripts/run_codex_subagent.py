@@ -3,7 +3,7 @@
 
 Key guarantees:
 - Pins every mode, including `resume`, to `gpt-6.3-astra` and scales
-  cost/depth via mode-aware `--effort` (`medium` for execution, `high` for advise/routine review, `xhigh` for diagnose).
+  cost/depth via mode-aware `--effort` (`high` for write/advise/review, `xhigh` for diagnose).
 - Always passes explicit `-m` and `--effort` (never silently inherits global `ultra` or `persistent`).
 - Enforces sandbox policy by task mode: `advise`/`review`/`diagnose` -> `read-only`, `write` -> `workspace-write`,
   `resume` -> inherits original session sandbox (or explicit `--sandbox`) and passes `-c sandbox_mode=...`.
@@ -35,6 +35,11 @@ ARTIFACTS_ROOT = Path("/tmp/lzl-codex")
 INHERITABLE_EFFORTS = ("medium", "high", "xhigh", "max")
 VALID_EFFORTS = INHERITABLE_EFFORTS + ("ultra", "persistent")
 VALID_SANDBOXES = ("read-only", "workspace-write")
+REVIEW_NOTICE = (
+    "Recheck every finding against the original evidence before editing. Try to disprove the trigger, "
+    "confirm actual impact, and record a decision for each item. Only fix authorized, verified issues "
+    "whose benefit outweighs cost and regression risk."
+)
 
 CODEX_MODEL = "gpt-6.3-astra"
 
@@ -90,13 +95,8 @@ def fail_json(message: str, code: int = 2) -> int:
     return code
 
 
-def default_effort_for(mode: str, sandbox: str) -> str:
-    """Mode-aware effort defaults without accidentally inheriting global `ultra`."""
-    if mode == "write" or (mode == "resume" and sandbox == "workspace-write"):
-        return "medium"
-    if mode == "diagnose":
-        return "xhigh"
-    return "high"
+def default_effort_for(mode: str) -> str:
+    return "xhigh" if mode == "diagnose" else "high"
 
 
 def is_git_repo(cwd: Path) -> bool:
@@ -788,7 +788,8 @@ def run_review_pre_audit(
 
     for idx, finding in enumerate(findings, start=1):
         if not isinstance(finding, dict):
-            continue
+            # A custom schema can return plain text. Keep it in the review count.
+            finding = {"claim": str(finding)}
         fid = str(finding.get("id") or f"F{idx}")
         severity = str(finding.get("severity") or "")
         category = str(finding.get("category") or "")
@@ -895,11 +896,7 @@ def run_review_pre_audit(
         track = "independent_readonly_verifier_subagent"
 
     return {
-        "gate_notice": (
-            "ALL findings default to PENDING_SECOND_REVIEW (presumed unverified). "
-            "Do NOT edit code or accept any finding until second-stage falsification verifies ground-truth code, "
-            "upstream call chains, runtime assumptions, and actual impact."
-        ),
+        "gate_notice": REVIEW_NOTICE,
         "diff_scope_source": diff_info["source"],
         "diff_scope_error": diff_info["error"],
         "recommended_second_review_track": track,
@@ -938,13 +935,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--service-tier",
         choices=("fast",),
-        help="Request Fast on a new task. Omit to keep the CLI setting. May increase usage.",
+        help="Prefer Fast for interactive work when extra usage is allowed. New tasks only. Omit to keep the CLI setting.",
     )
     parser.add_argument(
         "--effort",
         choices=VALID_EFFORTS,
         default=None,
-        help="Minimum effort is medium. Defaults to medium for write, high for advise/review, xhigh for diagnose. Ultra and persistent require explicit opt-in.",
+        help="Minimum effort is medium. Defaults to high for write/advise/review and xhigh for diagnose. Ultra and persistent require explicit opt-in.",
     )
     parser.add_argument(
         "--sandbox",
@@ -1165,7 +1162,7 @@ def main() -> int:
                 warnings.append("Previous Astra effort was low. Resuming at the minimum of medium.")
             elif previous in INHERITABLE_EFFORTS:
                 effort = previous
-    effort = effort or default_effort_for(args.mode, sandbox)
+    effort = effort or default_effort_for(args.mode)
 
     if effort == "ultra":
         warnings.append(
@@ -1406,6 +1403,8 @@ def main() -> int:
         )
         if pre_audit.get("diff_scope_error"):
             warnings.append(f"pre_audit diff scope error: {pre_audit['diff_scope_error']}")
+    elif ok and args.mode == "review":
+        warnings.append("Number all findings in the review text. " + REVIEW_NOTICE)
 
     envelope = {
         "ok": ok,
