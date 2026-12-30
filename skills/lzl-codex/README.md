@@ -15,6 +15,8 @@
 
 本技能只调用 `gpt-6.3-astra`，保留当前 Antigravity 会话的模型设置。详见[两系模型分工与示例](references/model-routing.md)。
 
+还要比较到验收为止的总耗时。Helium 适合频繁短任务，Neon 适合快速迭代。若主要在等 Astra 生成结果，可以考虑 Fast。构建、渲染和反复返工往往更影响交付时间。新任务可在下方的预览命令中加 `--service-tier fast`，检查 `requested_service_tier`。实际执行可能增加用量。省略时沿用客户端设置，续聊不接受该参数。
+
 ## 安装
 
 需要 Python 3.10 或更高版本、Git，以及已登录且可使用 GPT-6.3 Astra 的 Codex CLI。可写任务默认使用 Git 的独立工作目录（worktree），需要当前 CLI 支持 `codex exec --worktree`。
@@ -33,6 +35,8 @@ fi
 ```
 
 已安装的用户应先确认当前目录是否为符号链接，保留本地改动后更新实际目录。请保留完整的 `references/`、`schemas/` 和 `scripts/`。
+
+Antigravity 的 Boost、Swarm、Teamwork 用于组织多代理工作。它们可以分别处理复杂反证、独立并行任务和多阶段项目，不会由本技能的 Codex 脚本启动。
 
 ## 第一次使用
 

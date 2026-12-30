@@ -936,6 +936,11 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"Only {CODEX_MODEL} is supported. Use --effort to adjust reasoning depth.",
     )
     parser.add_argument(
+        "--service-tier",
+        choices=("fast",),
+        help="Request Fast on a new task. Omit to keep the CLI setting. May increase usage.",
+    )
+    parser.add_argument(
         "--effort",
         choices=VALID_EFFORTS,
         default=None,
@@ -1061,6 +1066,9 @@ def main() -> int:
 
     if args.native_review and args.mode != "review":
         return fail_json("--native-review is only valid with --mode review.")
+
+    if args.mode == "resume" and args.service_tier:
+        return fail_json("Cannot override --service-tier when resuming an existing Codex session.")
 
     if args.diff_base is not None:
         if args.mode not in ("review", "resume"):
@@ -1200,6 +1208,9 @@ def main() -> int:
 
     cmd.extend(["-m", model])
     cmd.extend(["-c", f'model_reasoning_effort="{effort}"'])
+    if args.service_tier:
+        cmd.extend(["--service-tier", args.service_tier])
+        warnings.append("Fast requested. Actual tier depends on availability and may use more credits.")
 
     if args.mode == "resume":
         cmd.extend(["-c", f'sandbox_mode="{sandbox}"'])
@@ -1247,6 +1258,7 @@ def main() -> int:
         preview = {
             "ok": True,
             "dry_run": True,
+            "requested_service_tier": args.service_tier,
             "mode": args.mode,
             "cwd": str(cwd),
             "model": model,
@@ -1281,6 +1293,7 @@ def main() -> int:
         elapsed = round(time.monotonic() - started, 2)
         err_payload = {
             "ok": False,
+            "requested_service_tier": args.service_tier,
             "mode": args.mode,
             "model": model,
             "effort": effort,
@@ -1392,6 +1405,7 @@ def main() -> int:
 
     envelope = {
         "ok": ok,
+        "requested_service_tier": args.service_tier,
         "exit_code": proc.returncode,
         "mode": args.mode,
         "cwd": str(cwd),
