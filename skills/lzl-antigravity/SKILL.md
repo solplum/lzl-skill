@@ -2,17 +2,31 @@
 name: lzl-antigravity
 description: >-
   用户明确调用 lzl-antigravity 或明确要求 Codex 调用 Antigravity CLI（agy）时使用。
-  按任务选择 Gemini Neon、Carbon 或 Helium，比较方案、独立审查代码或截图、分析故障，或在独立 Git 工作目录中实现指定改动。
+  比较 GPT-6.3 Astra 和 Gemini Carbon、Neon、Helium 的分工，按需让 Gemini 比较方案、审查代码或截图、排障或独立实现。
   仅讨论模型、安装工具、维护本技能时不发起模型请求。
 ---
 
 # 从 Codex 调用 Antigravity
 
-Codex 负责理解需求、筛选可分享的材料、集成和验收。只有用户要求 Antigravity 实际参与时才启动 `agy`。只问分工就直接回答。只授权审查就保持只读。若当前任务已经是另一个助手委派的子任务，不要再互相调用。
+Codex 负责理解需求、筛选可分享的材料、集成和验收。只有用户要求 Antigravity 实际参与时才启动 `agy`。只授权审查就保持只读。
 
-## 选择适合的独立任务
+## 先比较两边的模型
 
-确定 Codex 已掌握的事实、需要独立检查的假设，以及什么结果能改变结论。先看[模型分工与任务示例](references/model-routing.md)。依据本次必要证据选择模式，按需用 `--model` 和 `--effort` 调整。
+先读[四个模型的选型与实例](references/model-routing.md)。在选择脚本模式之前，按同一标准比较 **GPT-6.3 Astra、Gemini Carbon、Neon 和 Helium**。接收请求的会话负责交付，主做者由任务决定。相同目标、证据、工具和授权下，从任一入口都应给出一致的分工建议。
+
+1. 明确要交付的结果和能判断成败的证据。多种约束下推演方案优先考虑 Carbon，需要复现问题、实现修复并反复验证时考虑 Astra，已有项目的日常调试和界面迭代考虑 Neon，规则和样例齐全的批量工作考虑 Helium。
+2. 在最合适的两个候选之间比较。谁有所需的代码版本、运行环境、画面或日志？另一方具体能排除什么风险？说明分工时给出选择依据，以及什么新证据会改变选择。避免按前后端、写作风格或当前所在工具固定分工。
+3. 当前会话可以直接完成且用户未要求另一方参与时，留在当前会话。仅询问选型时给建议，不调用模型。用户明确指定模型、任务或只读范围时按要求执行。若有更好的分工可说明理由，不擅自换模型或扩大权限。跨工具时只委派可独立验证的部分，受委派者不再反向调用。
+
+## 在 Codex 中安排 Gemini 的工作
+
+先核实当前 Codex 模型与可用工具。若 Astra 适合主做、用户希望 Antigravity 参与，请让 Gemini 独立检查一个具体假设。若 Gemini 更适合主做，交给它完整的方案问题或已授权的实现任务，由 Codex 复核证据并集成。
+
+例如，搜索页偶尔显示旧数据。只有时序日志时，让 Carbon 比较缓存与请求乱序。已能控制响应顺序并需要修复时，Astra 可以直接完成。用户还要求独立审查时，可让 Neon 检查修复是否影响其他搜索状态。
+
+## 确定由 Gemini 参与后选择模式
+
+除续聊外，按分工显式传 `--model`，再按要做的工作选 `--mode`。下面列出脚本省略参数时的默认值。同一种模式可以由不同模型承担，例如审查回滚顺序选 `--mode review --model carbon`，对照清单核对文件选 `--mode review --model helium`。
 
 | 需求 | 模式 | 默认模型与强度 | 交付 |
 | --- | --- | --- | --- |
@@ -37,7 +51,7 @@ Codex 负责理解需求、筛选可分享的材料、集成和验收。只有�
 
 ```bash
 runner="$HOME/.agents/skills/lzl-antigravity/scripts/run_antigravity_subagent.py"
-python3 "$runner" --mode review --cwd . --file src/search.py --file tests/test_search.py \
+python3 "$runner" --mode review --model neon --cwd . --file src/search.py --file tests/test_search.py \
   --prompt "独立核对搜索结果为空时的行为，给出证据和仍需验证的条件。"
 ```
 

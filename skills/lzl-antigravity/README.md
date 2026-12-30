@@ -1,16 +1,19 @@
 # lzl-antigravity
 
-在 Codex 中按需调用 Antigravity CLI（`agy`），让 Gemini 独立检查代码和截图、比较方案、排查故障，或在独立 Git 工作目录中完成指定修改。Codex 保留用户需求和最终验收职责。脚本不会自动合并、提交或推送代码。
+在 Codex 中按需调用 Antigravity CLI（`agy`）。Gemini 可以主做一项可独立验收的工作，也可以复核 Astra 的方案或实现。Codex 保留最终验收职责。脚本不会自动合并、提交或推送代码。
 
-## 什么时候用
+## 什么时候用哪个模型
 
-| 任务 | 推荐模型 | 例子 |
+| 当前最需要的结果 | 优先考虑 | 何时重新选择 |
 | --- | --- | --- |
-| 日常开发与视觉检查 | Neon | 对照两张截图找出窄屏下被截断的文字 |
-| 设计取舍与故障分析 | Carbon | 根据请求时间线解释为什么旧结果覆盖了新结果 |
-| 范围明确的执行 | Helium | 为一个解析函数补充边界测试 |
+| 把故障复现、修复并验证，或按设计稿实现复杂界面 | GPT-6.3 Astra | 缺少可运行的环境时，先由保留现场的一方取证 |
+| 比较相互制约的方案，推演迁移或并发失败的条件 | Gemini Carbon | 已有稳定复现且需要改代码时，考虑 Astra |
+| 快速调试已有功能，反复对照页面和接口 | Gemini Neon | 遇到跨模块、需要长期追踪的故障时，考虑 Astra |
+| 按已有样例补测试、批量调整调用点 | Gemini Helium | 如果各调用点语义不同，先让 Neon 核对差异 |
 
-[分工与档位](references/model-routing.md) · [任务示例](references/tasks.md) · [技能说明](SKILL.md)
+从哪边发起请求，都先判断谁能完成并验证这一步。小任务能在当前会话直接完成时，通常不需要再调用另一个模型。
+
+本技能只调用所选的 Gemini 模型。Astra 适合直接完成任务时，留在 Codex 即可。详见[两系模型分工与档位](references/model-routing.md)、[任务示例](references/tasks.md)和[技能说明](SKILL.md)。
 
 ## 安装
 
@@ -39,17 +42,17 @@ fi
 
 ```bash
 runner="$HOME/.agents/skills/lzl-antigravity/scripts/run_antigravity_subagent.py"
-python3 "$runner" --mode advise --cwd . --dry-run \
+python3 "$runner" --mode advise --model carbon --cwd . --dry-run \
   --prompt "比较两种兼容旧客户端的接口迁移方案。"
 ```
 
 预期 `model` 为 `gemini-4-carbon-high`。实际调用时去掉 `--dry-run`。以下命令相互独立，按需要选用并替换示例路径。也可以用 `--prompt-file` 读取说明，或用 `--prompt -` 从标准输入读取。
 
 ```bash
-python3 "$runner" --mode review --cwd . --file src/search.py --file tests/test_search.py \
+python3 "$runner" --mode review --model neon --cwd . --file src/search.py --file tests/test_search.py \
   --prompt "检查空结果和重复请求的处理是否符合测试约定。"
 
-python3 "$runner" --mode diagnose --cwd . --file logs/example.txt --file src/search.py \
+python3 "$runner" --mode diagnose --model carbon --cwd . --file logs/example.txt --file src/search.py \
   --prompt "根据脱敏的时序日志区分缓存与响应乱序，给出验证办法。"
 
 python3 "$runner" --mode write --model helium --cwd . --allow tests/test_search.py \
