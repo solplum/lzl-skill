@@ -91,6 +91,23 @@ def resume_plan(root: Path, receipt: Path) -> dict:
     return plan
 
 
+def review_pre_audit(result: dict) -> dict:
+    findings = result.get("findings")
+    if not isinstance(findings, list) or not all(isinstance(item, dict) for item in findings):
+        raise ValueError("Review requires a list of findings")
+    return {
+        "gate_notice": (
+            "Recheck every finding against the original evidence before editing. Try to disprove the trigger, "
+            "confirm actual impact, and record a decision for each item. Only fix authorized, verified issues "
+            "whose benefit outweighs cost and regression risk."
+        ),
+        "items": [
+            {"id": f"F{i}", "location": item.get("location"), "audit_status": "PENDING_SECOND_REVIEW"}
+            for i, item in enumerate(findings, 1)
+        ],
+    }
+
+
 def check_result(mode: str, result: dict) -> None:
     if mode == "review":
         decision = result.get("verdict")
@@ -149,6 +166,8 @@ def execute(plan: dict, patch: bytes, prompt: str, timeout: int, preview: bool) 
             diff = report["changes"]
             if diff["outside_scope"] or diff["head_changed"]:
                 raise ValueError("Changes outside allowed files or changed HEAD. Do not apply this patch.")
+        if mode == "review":
+            report["pre_audit"] = review_pre_audit(report["result"])
         check_result(mode, report["result"])
         if mode == "write" and not report["changes"]["changed_files"]:
             raise ValueError("No Git changes were produced")

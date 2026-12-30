@@ -14,11 +14,11 @@ class SwarmTests(unittest.TestCase):
         self.plan = swarm.assignments("gemini-4-neon-high", [])
 
     def test_native_instructions_and_effort_overrides(self):
-        plan = swarm.assignments("gemini-4-carbon-high", ["routine=xhigh", "complex=xhigh"])
+        plan = swarm.assignments("gemini-4-carbon-high", ["routine=xhigh", "complex=high"])
         self.assertEqual(plan["monitor"], "gemini-helium-high")
         self.assertEqual(plan["coordinator"], "gemini-4-carbon-high")
         brief = swarm.instruction("Check totals", plan)
-        for model in ("gemini-helium-xhigh", "gemini-4-neon-xhigh", "gemini-4-carbon-high", "gemini-helium-high"):
+        for model in ("gemini-helium-xhigh", "gemini-4-neon-high", "gemini-4-carbon-high", "gemini-helium-high"):
             self.assertIn(model, brief)
         self.assertTrue(brief.endswith("Check totals"))
 
@@ -43,13 +43,13 @@ class SwarmTests(unittest.TestCase):
             term.assert_not_called()
 
     def test_extra_high_and_unexpected_helium_downgrade(self):
-        plan = swarm.assignments("gemini-4-neon-high", ["complex=xhigh"])
+        self.assertEqual(self.plan["complex"], "gemini-4-neon-xhigh")
         board = """Swarm board "Checks"
 Roster · 3 members
   🐝 coordinator  Gemini Neon (High)        ● working
   🐝 complex      Gemini Neon (Extra High)  ● working
   🐝 routine      Gemini Helium (Medium)    ○ waiting"""
-        rows = swarm.roster(board, plan)
+        rows = swarm.roster(board, self.plan)
         self.assertEqual(rows["coordinator"]["check"], "match")
         self.assertEqual(rows["complex"]["check"], "match")
         self.assertEqual(rows["routine"]["check"], "mismatch")
@@ -59,7 +59,7 @@ Roster · 3 members
 Roster · 4 members, 1 waiting
   🐝 coordinator  Gemini Neon (High)      ● working
   🐝 routine      Gemini Helium (High)  ○ waiting
-  🐝 complex-a    Gemini Neon (High)      ● working
+  🐝 complex-a    Gemini Neon (XHigh)     ● working
   🐝 verifier     Gemini Carbon (High)    ● working
 Posts · 3 total
   🐝 verifier     Gemini Neon (High)      ○ waiting"""

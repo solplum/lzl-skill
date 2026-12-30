@@ -7,10 +7,10 @@ import agy_cli
 
 
 DEFAULTS = {
-    "routine": "helium",
-    "complex": "neon",
-    "verifier": "carbon",
-    "monitor": "helium",
+    "routine": ("helium", "high"),
+    "complex": ("neon", "xhigh"),
+    "verifier": ("carbon", "high"),
+    "monitor": ("helium", "high"),
 }
 
 
@@ -22,8 +22,8 @@ def assignments(coordinator: str, overrides: list[str]) -> dict[str, str]:
             raise ValueError(f"Invalid or duplicate --role-effort {item}")
         levels[role] = level
     roles = {"coordinator": coordinator}
-    for name, family in DEFAULTS.items():
-        roles[name] = agy_cli.route("review", family, levels.get(name))
+    for name, (family, effort) in DEFAULTS.items():
+        roles[name] = agy_cli.route("review", family, levels.get(name, effort))
     return roles
 
 
@@ -33,8 +33,8 @@ def instruction(brief: str, roles: dict[str, str]) -> str:
     return (
         "Pin each worker's model explicitly when adding it. Use these names and model IDs: "
         f"routine or routine-* (lookup, routine edits){monitor}: {roles['routine']}. "
-        f"complex or complex-* (analysis, complex edits): {roles['complex']}. "
-        f"verifier (independent check): {roles['verifier']}. "
+        f"complex or complex-* (core implementation, complex refactoring or analysis): {roles['complex']}. "
+        f"verifier (independently recheck each finding and its impact): {roles['verifier']}. "
         f"{separate}Only create roles with work. Do not substitute models. Report unavailable assignments and stop. "
         "Task: " + brief
     )

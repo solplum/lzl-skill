@@ -132,9 +132,27 @@ class RunnerTests(unittest.TestCase):
 
         report = self.execute(["--mode", "review", "--file", "example.py"], read)
         flags = ["--mode", "resume", "--resume-from", report["summary_file"]]
-        self.assertTrue(self.execute(flags, read)["ok"])
+        followup = self.execute(flags, read)
+        self.assertTrue(followup["ok"])
+        for turn in (report, followup):
+            self.assertEqual(turn["pre_audit"]["items"], [
+                {"id": "F1", "location": "example.py:1", "audit_status": "PENDING_SECOND_REVIEW"}
+            ])
         with self.assertRaisesRegex(ValueError, "Already resumed"):
             self.prepare(*flags)
+
+    def test_review_keeps_every_finding_pending_even_at_the_same_location(self):
+        def read(cmd, prompt, directory, out, timeout):
+            return {"result": {"verdict": "needs_discussion", "findings": [
+                {"location": "example.py:1", "severity": level} for level in ("high", "low")
+            ]}}
+
+        report = self.execute(["--mode", "review", "--file", "example.py"], read)
+        self.assertTrue(report["ok"])
+        saved = json.loads(Path(report["summary_file"]).read_text())
+        items = saved["pre_audit"]["items"]
+        self.assertEqual([row["id"] for row in items], ["F1", "F2"])
+        self.assertTrue(all(row["audit_status"] == "PENDING_SECOND_REVIEW" for row in items))
 
     def test_read_change_fails_without_touching_source(self):
         def edit(cmd, prompt, directory, out, timeout):

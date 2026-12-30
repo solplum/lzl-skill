@@ -61,6 +61,7 @@ def instructions(mode: str, brief: str, files: list[str]) -> str:
         scope = (
             "Use the isolated worktree. Only edit these exact files: " + json.dumps(files, ensure_ascii=False)
             + ". Do not stage, commit, push or change Git settings. "
+            "For review follow-ups, implement only fixes confirmed by the caller after rechecking the evidence. "
             "Unless the caller explicitly authorizes a test command, leave all commands and tests to the caller. "
             "Include commands and actual outcomes in verification; never claim an unrun test passed. "
             "Use file tools, not shell commands, for inspection and editing. The caller checks Git status and diffs."
@@ -73,7 +74,8 @@ def instructions(mode: str, brief: str, files: list[str]) -> str:
         )
         if mode == "review":
             scope += (
-                "Only report evidence-backed issues. Record checks and locations. "
+                "Report only evidence-backed findings. Record the trigger, impact, location and counterevidence for each. "
+                "Explain the benefit and risks of each proposed fix. Leave final acceptance to the caller. "
                 "Use approve with no findings only if the necessary checks were performed. "
                 "Missing required evidence means blocked, with missing_context."
             )

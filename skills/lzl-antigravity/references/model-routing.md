@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | [GPT-6.3 Astra](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.3-astra) · Codex | 需要把推理、实现和验证连起来。例如追踪一次跨模块故障，做出失败用例，修复后回归。也适合从参考图实现视觉效果并反复比较成品 | 发布顺序、回滚约束还没理清时，先考虑 Carbon。已有明确样例，改动只是批量替换时，考虑 Helium。验收要核对真实差异和未执行项 |
 | [Gemini Carbon](https://deepmind.google/models/model-cards/gemini-4-carbon/) · Antigravity | 多个约束相互影响，需要比较不同设计、推演失败顺序，或检查复杂空间关系。交付物是能被验证或推翻的判断 | 高强度推理可能耗时较长。已有稳定复现、下一步必须改代码并运行验证时，优先考虑能跑实验的 Astra 或 Neon |
-| [Gemini Neon](https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/) · Antigravity | 目标基本明确，需要快速往返代码、页面和接口。适合跨文件调试、常规重构、界面迭代和检查已有改动 | 静态截图无法证明请求时序。若要跨模块复现问题并持续验证修复，考虑 Astra。若仍在权衡状态模型，考虑 Carbon |
+| [Gemini Neon](https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/) · Antigravity | 目标基本明确，需要快速往返代码、页面和接口。适合跨文件调试、界面迭代和检查已有改动。大型功能的核心实现和复杂重构优先用 `xhigh` | 静态截图无法证明请求时序。若要跨模块复现问题并持续验证修复，考虑 Astra。若仍在权衡状态模型，考虑 Carbon |
 | [Gemini Helium](https://antigravity.google/blog/gemini-helium-in-google-antigravity/) · Antigravity | 已有正确样例、清晰规则和可重复的检查。适合批量更新调用点、按表补测试、编写小脚本 | 调用点语义不同，或连正确结果都还需判断时，先由 Neon 查清差异，必要时请 Carbon 或 Astra 分析关键例外 |
 
 ## 速度要看多久能得到可用结果
@@ -22,13 +22,13 @@
 | 主要耗时 | 优先考虑 | 什么时候换选择 |
 | --- | --- | --- |
 | 大量短回合、明确的局部检查或重复编辑 | Helium，适合高频执行。按既有样例核对十几个文件也使用 `high` | 只有一处小改动时，当前会话直接做可能更快。要反复解释上下游语义时，改由 Neon 调试 |
-| 在页面、接口和代码之间连续迭代 | Neon，兼顾反馈速度和多文件处理 | 已在 Astra 中掌握完整复现，切换要重新传材料时，保留 Astra 并考虑 Fast |
-| 必须保持 Astra 的推理深度，用户正在等待代码或分析结果 | 考虑 [Astra Fast](https://learn.chatgpt.com/docs/agent-configuration/speed)，同一模型加快生成，保持原有推理强度 | 可能多用额度。若主要时间花在构建、渲染、网络或人工确认上，加速生成收益有限 |
+| 在页面、接口和代码之间连续迭代 | Neon，兼顾反馈速度和多文件处理 | 已在 Astra 中掌握完整复现，切换要重新传材料时，保留 Astra，允许额外用量时优先 Fast |
+| 等待 Astra 开发、审查、排障，或其结果决定下游何时开工 | 允许额外用量时优先请求 [Astra Fast](https://learn.chatgpt.com/docs/agent-configuration/speed)，同一模型加快生成，保持原有推理强度 | 可能多用额度。若主要时间花在构建、渲染、网络或人工确认上，加速生成收益有限 |
 | 错一次就需要重做迁移或大量返工 | 先用 Carbon 推演关键约束，或用已有可执行环境的 Astra 验证最危险的假设 | 有明确反例和测试后，再选能快速完成修改的一方。不要为了首条回复快而省掉关键检查 |
 
-**同一项修复的选择。** 如果主要在等 Astra 生成补丁，且允许增加用量，可保留原推理强度请求 Fast。如果每轮要等很久的是构建，优先跑能直接验证假设的定向测试，最后仍做完整验收。比较速度时，记录相同输入从发起到验收的实际耗时、返工次数和用量，区分实测与预估。
+**何时主动用 Fast。** 在已允许额外用量的范围内，交互开发、连续改错、较长审查和等待关键结论的任务从第一轮就优先用 Fast。比如用户正等补丁以继续联调，直接请求 `high` 加 Fast。短小核对、非紧急后台任务、额度受限或主要在等构建、渲染、网络时不额外请求。按总耗时和返工次数评估效果。
 
-**Fast 的入口。** Codex 交互会话可查看速度选项。[CLI 的 `/fast`](https://learn.chatgpt.com/docs/agent-configuration/speed) 会切换并保存偏好，使用前先看当前状态。仅需为一次新任务请求 Fast 时，`lzl-codex` 可传 `--service-tier fast`。省略参数沿用 CLI 配置，不能推断是标准速度。[`service_tier` 的 `fast` 可映射为 `priority`](https://learn.chatgpt.com/docs/config-file/config-reference)。请求记录不能证明服务端实际采用的速度。不要因用户说“快点”擅自更改持续设置或增加预算。
+**如何请求。** 用户已允许优先使用 Fast 时，在授权范围内无需每轮重复确认。符合上述条件的 Astra 新任务从 Antigravity 发起时，主动传 `--service-tier fast`，保留选定的 `--effort`。续聊不传速度参数。省略时沿用客户端配置，不能推断是标准速度。在 Codex 主会话中核对当前速度和是否可按本次任务设置。不要向 `agy` 传 Fast，也不要擅自用 [`/fast`](https://learn.chatgpt.com/docs/agent-configuration/speed) 改变持续偏好。`requested_service_tier` 只表示显式请求，[服务端可能标记为 `priority`](https://learn.chatgpt.com/docs/config-file/config-reference)。无法确认实际采用时明确说明。
 
 ## 同一需求，什么时候改选另一个模型
 
@@ -58,11 +58,22 @@
 | --- | --- | --- |
 | 协调者 | Neon `high` | 牵涉多个系统的约束、迁移顺序或不可逆决策时用 Carbon `high` |
 | 常规成员 `routine` | Helium `high` | 清单核对也保持 `high`，遇到多重例外可升到 `xhigh` |
-| 复杂成员 `complex` | Neon `high` | 需要排除多条交错执行路径、分析难以重现的边界时用 Extra High（`xhigh`） |
+| 复杂成员 `complex` | Neon Extra High（`xhigh`） | 大型功能核心实现、复杂重构、竞态与疑难边界。普通跨文件工作可显式选 `high` |
 | 独立验证者 `verifier` | Carbon `high` | 有确定性检查且影响小可用 `medium`。只给原始约束、产物与证据，让它独立判断 |
 | 进度监控 `monitor` | Helium `high` | 仅在需要监控时使用，最低 `high` |
 
 [Swarm 的成员模型](https://antigravity.google/docs/swarm/#worker-models-and-workspaces)通过任务说明请求分配。按需创建角色，不为了填满表格而增加成员。用原生面板核对实际型号和强度，区分按计划分配、分配不符和证据不足。
+
+## 审查问题如何进入修复范围
+
+保留首轮每条发现的编号，编号缺失或重复时按来源和顺序补充标识。对照 `pre_audit.items` 和原始结果检查有无漏项。原生面板、纯文本、补充追问和验证者新提出的问题也逐条处理。脚本标记、严重度、多人赞同和首轮自检都不能代替复审。
+
+1. **复查真实性。** 重新核对版本、需求和入口。验证触发条件，尝试用已有校验、约束或相反样例推翻结论。优先复现，完整可达的静态证据也可采信。
+2. **判断是否值得修。** 说明谁会受到什么影响，比较不修的后果与最小修复的收益、维护成本和回归风险。低频但后果严重的可达问题仍要处理。即使结论属实，也不因为改动很小就顺手修改。
+3. **逐条给出处置。** 每项保留“编号、证据、处置及原因”。同根因合并修复并保留原编号。误报给出反证，证据不足写明缺口，超出范围、纯偏好或收益不足的项说明暂不改的原因。涉及关键验收且尚未核实的，保持未通过。
+4. **只交付确认过的修改。** 用户同时要求审查和修复时，先完成全部条目的只读复审，再把采纳项、允许范围和验收方法交给执行者。只要求审查则止于建议。用原触发条件复测，并验证相邻行为没有回归。零发现也要核实覆盖范围。
+
+例如，首轮认为导入入口缺少空值校验。若每个入口写入前都经过同一校验，驳回重复校验建议。若批量导入确实绕过校验并造成错误写入，只修复这条路径并覆盖正常与异常输入。
 
 ## 何时跨工具协作
 
@@ -92,7 +103,9 @@
 | 当前证据和工作 | Astra | Gemini |
 | --- | --- | --- |
 | 输入、输出和方法已知，直接核对清单 | `medium` | Helium `high` |
-| 有样例和测试，常规实现或局部回归 | `medium` | Helium `high` 或 Neon `medium` |
+| 按确定样例补测试、做机械替换 | `medium` | Helium `high` 或 Neon `medium` |
+| 实现业务规则、状态变化或异常处理 | `high` | Neon `high` |
+| 大型功能核心实现或复杂重构，需要保持跨模块行为一致 | `high`，涉及复杂并发用 `xhigh` | Neon `xhigh` |
 | 多处行为相互影响，需检查设计假设、技术方案或兼容性 | `high` | Neon 或 Carbon `high` |
 | 并发时序复杂、因果链长、不同解释都能说明现象 | `xhigh` | Neon `xhigh` 或 Carbon `high` |
 | 已有具体反例，仍需严密排除多种解释 | `max` | Carbon `high` 配合独立反证，或 Neon `xhigh` |
@@ -103,9 +116,9 @@
 
 | 模型 | 脚本可用档位 | 建议起点 |
 | --- | --- | --- |
-| [GPT-6.3 Astra](https://learn.chatgpt.com/docs/models) | `medium`、`high`、`xhigh`、`max`，另有 `ultra`、`persistent` | 常规实现 `medium`，审查、复杂视觉实现及方案比较 `high`，并发与追因 `xhigh` |
-| Neon | `low`、`medium`、`high`、`xhigh` | `high` |
+| [GPT-6.3 Astra](https://learn.chatgpt.com/docs/models) | `medium`、`high`、`xhigh`、`max`，另有 `ultra`、`persistent` | 业务实现、审查、方案比较 `high`，并发与追因 `xhigh`，仅机械工作显式用 `medium` |
+| Neon | `low`、`medium`、`high`、`xhigh` | 日常 `high`，大型功能核心实现、复杂重构和疑难排障 `xhigh` |
 | Carbon | `low`、`medium`、`high` | `high` |
 | Helium | `high`、`xhigh` | `high` |
 
-两份技能对 Astra 设定的最低推理强度为 `medium`，对 Helium 为 `high`。即使客户端提供更低档位也不使用。Fast 不改变 Astra 的推理强度。Neon 和 Helium 的 Extra High 在命令行中均写作 `xhigh`。需要区分复杂交错路径时，可以保持 Neon 协调者为 `high`，单独把复杂成员升到 `xhigh`。Astra 的 `max` 用于难以排除多种解释的推导。`ultra` 涉及并行委派，`persistent` 用于持续自主执行，两者都需要用户明确要求，后者还需要可自动判定的完成条件。缺输入、权限或运行环境时先解决这些问题。
+两份技能对 Astra 设定的最低推理强度为 `medium`，对 Helium 为 `high`。即使客户端提供更低档位也不使用。Fast 不改变 Astra 的推理强度。Neon 和 Helium 的 Extra High 在命令行中均写作 `xhigh`。Swarm 通常让 Neon 以 `high` 协调，复杂成员单独使用 `xhigh`。Astra 的 `max` 用于难以排除多种解释的推导。`ultra` 涉及并行委派，`persistent` 用于持续自主执行，两者都需要用户明确要求，后者还需要可自动判定的完成条件。缺输入、权限或运行环境时先解决这些问题。

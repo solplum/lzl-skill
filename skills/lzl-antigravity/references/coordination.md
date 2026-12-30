@@ -18,17 +18,21 @@
 | --- | --- | --- |
 | `coordinator` | 拆分任务、控制冲突并汇总 | Neon high，复杂方案选 Carbon high |
 | `routine` 或 `routine-*` | 查找资料、按样例修改、核对清单 | Helium high |
-| `complex` 或 `complex-*` | 复杂实现、排查跨模块问题 | Neon high |
+| `complex` 或 `complex-*` | 大型功能核心实现、复杂重构、疑难排障 | Neon Extra High（`xhigh`） |
 | `verifier` | 独立复核约束、差异和结果 | Carbon high |
 | `monitor` | 必要时跟踪阻塞 | Helium high |
 
-`--role-effort` 只接受 Swarm 的成员角色，按需重复使用。例如 `--role-effort complex=xhigh` 将 Neon 复杂成员升到 Extra High，协调者的强度独立选择。Helium 的常规与监控成员都从 `high` 起步，可按需单独指定 `--role-effort routine=xhigh` 或 `--role-effort monitor=xhigh`。Carbon 不支持 `xhigh`。重复覆盖同一角色、错误型号档位组合会在启动前报错。续接尚未发送的会话时沿用启动时的分工。若旧设置含有低于 `high` 的 Helium 请求，脚本会阻止发送。
+`--role-effort` 只接受 Swarm 的成员角色，按需重复使用。复杂成员默认请求 Neon Extra High，普通跨文件工作可指定 `--role-effort complex=high`。协调者的强度独立选择。Helium 的常规与监控成员都从 `high` 起步，可按需单独指定 `--role-effort routine=xhigh` 或 `--role-effort monitor=xhigh`。Carbon 不支持 `xhigh`。重复覆盖同一角色、错误型号档位组合会在启动前报错。续接尚未发送的会话时沿用启动时的分工。若旧设置含有低于 `high` 的 Helium 请求，脚本会阻止发送。
 
 预览和状态的 `swarm_requested` 是目标分配。打开 Swarm 面板后，在 `swarm_observed` 逐项核对实际型号和强度。`match` 表示两项均一致，`mismatch` 表示不一致，`unverified` 表示缺少可比较的证据。只有面板中当前可见的成员会列出。空表、未出现的验证者、任务文本中的型号都不能证明分配成功。出现偏差先检查面板，不能静默改用其他型号或擅自重发。验证者可能在其他成员交付后才加入，注意在成员退出前保留必要记录。
 
 ### Boost 和 Teamwork
 
 Boost 沿用本次 Antigravity 主模型和强度，脚本不指定子角色。Teamwork 保持原生调度。内部成员仍可能使用其他型号。若用户严格限定全体成员的型号，未确认能满足时不要启动。需要全程固定单模型时，先向用户说明差异。
+
+## 协作审查
+
+审查阶段保持只读。收齐各成员报告，按来源和编号对照原始证据[逐条复审](model-routing.md#审查问题如何进入修复范围)。验证者应尝试推翻每项结论，报告遗漏和风险。协调者的摘要、投票和完成状态不能代替复审。获准修复后，仅把采纳项交给写入任务。
 
 ## 依赖与权限
 
@@ -46,7 +50,7 @@ Boost 沿用本次 Antigravity 主模型和强度，脚本不指定子角色。T
 tool="$HOME/.agents/skills/lzl-antigravity/scripts/coordination.py"
 python3 "$tool" start --mode boost --model carbon --effort high --cwd . --dry-run \
   --prompt "只读分析并发提交造成重复扣款的条件，独立复核反例。"
-python3 "$tool" start --mode swarm --model neon --effort high --role-effort complex=xhigh --cwd . --dry-run \
+python3 "$tool" start --mode swarm --model neon --effort high --cwd . --dry-run \
   --prompt "只读。routine 核对字段清单，complex 分析导入导出顺序导致的数据覆盖，verifier 独立检查反例。"
 python3 "$tool" start --mode teamwork --model neon --cwd . --dry-run \
   --prompt "规划新旧客户端迁移，先就里程碑和验收条件提问，等用户确认。"

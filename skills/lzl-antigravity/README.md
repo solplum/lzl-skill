@@ -15,9 +15,11 @@
 
 本技能的单模型入口只调用所选的 Gemini 模型。Astra 适合直接完成任务时，留在 Codex 即可。详见[两系模型分工与档位](references/model-routing.md)、[任务示例](references/tasks.md)和[技能说明](SKILL.md)。
 
-还要比较到验收为止的总耗时。Helium 适合频繁短任务，默认和最低档均为 `high`，可升到 `xhigh`。Neon 常规迭代用 `high`，复杂推演可用 Extra High（`xhigh`）。Astra 最低用 `medium`，若主要在等生成结果，可以保留所选强度并启用 Fast。构建、渲染和反复返工往往更影响交付时间。
+Astra 写入默认 `high`，业务逻辑从这一档起步。按清单执行或照样例补测试可显式用 `medium`，这是最低档。Neon 日常开发用 `high`，大型功能的核心实现、复杂重构和疑难排障优先 Extra High（`xhigh`）。Helium 默认且最低 `high`，可升到 `xhigh`。
 
-遇到需要反复验证的单个难题，优先考虑 Boost。能拆成独立任务时优先考虑 Swarm。每个阶段分别选推理强度，Astra 或 Neon 常规实现可用 `medium`，复杂判断可用 `high`，多种解释难以排除时再考虑更高档位。
+已允许额外用量时，交互开发、排障、审查和阻塞后续工作的 Astra 任务优先用 Fast，保持原推理强度。短小任务、非紧急后台工作或主要在等构建时不额外请求。单个难题需要独立反证时优先 Boost，多个方向可以独立推进时优先 Swarm。
+
+审查发现一律逐条复审。核实触发条件、反证和真实影响，衡量修复成本及回归风险。仅在已授权时修复确实值得处理的问题，并逐项验证。
 
 ## 安装
 
@@ -42,7 +44,7 @@ fi
 
 ## 原生多代理协作
 
-授权后可从 Codex 发起和跟踪 Antigravity 的 Boost、Swarm 和 Teamwork。使用单独的 `coordination.py` 入口，需要 tmux。支持查看进度、切换 Swarm 面板、处理 Teamwork 访谈和结束会话。Boost 沿用主模型。Swarm 按角色请求模型和推理强度，支持在面板逐项核对。详见[协作任务指南](references/coordination.md)。
+授权后可从 Codex 发起和跟踪 Antigravity 的 Boost、Swarm 和 Teamwork。使用单独的 `coordination.py` 入口，需要 tmux。支持查看进度、切换 Swarm 面板、处理 Teamwork 访谈和结束会话。Boost 沿用主模型。Swarm 通常由 Neon High 协调，复杂成员默认请求 Neon Extra High，支持在面板逐项核对。详见[协作任务指南](references/coordination.md)。
 
 ## 单模型调用预览
 
@@ -63,6 +65,9 @@ python3 "$runner" --mode review --model neon --effort high --cwd . --file src/se
 python3 "$runner" --mode diagnose --model carbon --effort high --cwd . --file logs/example.txt --file src/search.py \
   --prompt "根据脱敏的时序日志区分缓存与响应乱序，给出验证办法。"
 
+python3 "$runner" --mode write --model neon --effort xhigh --cwd . --allow src/search.py --allow tests/test_search.py \
+  --prompt "重构搜索请求的并发控制，保留取消语义，补充乱序响应测试。"
+
 python3 "$runner" --mode write --model helium --effort high --cwd . --allow tests/test_search.py \
   --prompt "只给搜索组件补充空结果测试，不修改实现。"
 
@@ -77,7 +82,7 @@ python3 "$runner" --mode resume --cwd . --resume-from "$summary_file" \
 - **只读模式**使用单独的临时目录。用 `--file` 明确选择文件，或用 `--diff` 提供 `--cwd` 内相对 HEAD 的已跟踪变更。`--diff-base main...HEAD` 用于比较分支。差异不包含未跟踪文件。先检查是否含敏感内容。脚本要求禁止文件写入、终端命令和外部工具，结束时比较输入文件的校验值。
 - **写入模式**创建基于当前提交的 Git worktree，模型可读取该提交的项目文件。运行前确认可以共享这些内容。未提交改动不随工作目录复制，任务独立时可显式用 `--from-head`。每个允许修改的文件传一次 `--allow`。脚本事后检查 Git 可见的改动，不能阻止编辑动作，也不能检查全部被 Git 忽略的文件。仅在可信项目中运行。
 - **工具授权**沿用客户端的[权限规则](https://antigravity.google/docs/permissions/)，启用终端沙箱。需要子会话运行已授权的测试时，`write` 可选 `--permit-check "python3 -B -m unittest -q"`。这是本轮命令前缀授权，可能匹配附加参数。不要对不可信代码使用。脚本要看到指定命令的成功退出记录才会接受该检查。被拒绝时报告错误，不修改全局配置。
-- **交付**查看 `ok`、`result`、`directory` 和 `summary_file`。审查返回 `request_changes` 表示发现问题，不能因为 `ok` 为真就通过。写入另有 `changes.patch_file`，包含 Git 可见的新增文件。主会话审阅后先执行 `git apply --check`，取得授权后再合入并复测。
+- **交付**查看 `ok`、`result`、`directory` 和 `summary_file`。审查结果中的 `pre_audit.items` 按顺序标记待复审项。`request_changes` 和 `ok` 都不能作为直接修复的依据。写入另有 `changes.patch_file`，包含 Git 可见的新增文件。主会话审阅后先执行 `git apply --check`，取得授权后再合入并复测。
 - **本地文件**保存在系统临时目录，含输入副本、事件日志和可能的补丁。它们可能包含敏感信息，不要直接发布。需要保留的结果先另行保存。确认修改已安全保留后再清理临时工作目录。脚本不自动删除或覆盖用户改动。
 
 在技能目录中运行 `python3 -B -m unittest discover -s tests -v` 可执行离线验证，不消耗模型额度。
