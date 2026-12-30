@@ -2,7 +2,7 @@
 """Deterministic wrapper for delegating scoped tasks to local Codex CLI (`lzl-codex`).
 
 Key guarantees:
-- Defaults all delegation modes (`advise`, `review`, `diagnose`, `write`) to `gpt-6.3-astra` and scales
+- Pins every mode, including `resume`, to `gpt-6.3-astra` and scales
   cost/depth via mode-aware `--effort` (`medium` for execution, `high` for advise/routine review, `xhigh` for diagnose).
 - Always passes explicit `-m` and `-c model_reasoning_effort=...` (never silently inherits global `ultra` or `persistent`).
 - Enforces sandbox policy by task mode: `advise`/`review`/`diagnose` -> `read-only`, `write` -> `workspace-write`,
@@ -36,13 +36,7 @@ VALID_EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra", "persistent")
 NON_ULTRA_EFFORTS = ("low", "medium", "high", "xhigh", "max")  # Excludes ultra & persistent from silent resume inheritance
 VALID_SANDBOXES = ("read-only", "workspace-write")
 
-DEFAULT_MODEL_BY_MODE = {
-    "advise": "gpt-6.3-astra",
-    "review": "gpt-6.3-astra",
-    "diagnose": "gpt-6.3-astra",
-    "write": "gpt-6.3-astra",
-    "resume": None,
-}
+CODEX_MODEL = "gpt-6.3-astra"
 
 DEFAULT_SCHEMA_BY_MODE = {
     "advise": None,
@@ -52,12 +46,14 @@ DEFAULT_SCHEMA_BY_MODE = {
     "resume": None,
 }
 
-# Exact signatures emitted by ~/.codex/hooks/qa_gate.py (avoiding broad substring false positives)
+# Report quality-check notices from tool output without depending on a particular hook or agent name.
 QA_GATE_SIGNATURES = (
     "【门禁拦截：",
-    "【盲测门禁安全阀】",
-    "blind_qa gate:",
-    "本会话存在待验收改动。完成实现后派生自定义角色 blind_qa",
+    "【盲测门禁",
+    "存在待验收改动。",
+    "质量检查未通过",
+    "qa gate:",
+    "quality gate failed",
 )
 
 WEAK_DISPROOF_VALUES = frozenset({
@@ -94,19 +90,13 @@ def fail_json(message: str, code: int = 2) -> int:
     return code
 
 
-def default_effort_for(mode: str, model: str | None = None, sandbox: str | None = None) -> str:
+def default_effort_for(mode: str, sandbox: str) -> str:
     """Mode-aware effort defaults without accidentally inheriting global `ultra`."""
-    if mode == "write":
+    if mode == "write" or (mode == "resume" and sandbox == "workspace-write"):
         return "medium"
-    if mode in ("advise", "review"):
-        return "high"
     if mode == "diagnose":
         return "xhigh"
-    if mode == "resume":
-        return "medium" if sandbox == "workspace-write" else "high"
-    if model and "astra" in model.lower():
-        return "high"
-    return "medium"
+    return "high"
 
 
 def is_git_repo(cwd: Path) -> bool:
@@ -212,7 +202,8 @@ def read_prompt(args: argparse.Namespace) -> str | None:
 
 
 def has_qa_gate_signature(text: str) -> bool:
-    return any(sig in text for sig in QA_GATE_SIGNATURES)
+    normalized = text.lower()
+    return any(sig in normalized for sig in QA_GATE_SIGNATURES)
 
 
 def parse_jsonl_events(stdout_text: str) -> dict:
@@ -940,8 +931,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--model",
         "-m",
-        default=None,
-        help="Codex model slug (defaults to gpt-6.3-astra; optional legacy override e.g. gpt-6.2-sol). Resume inherits from session rollout or requires --model.",
+        choices=(CODEX_MODEL,),
+        default=CODEX_MODEL,
+        help=f"Only {CODEX_MODEL} is supported. Use --effort to adjust reasoning depth.",
     )
     parser.add_argument(
         "--effort",
@@ -1151,32 +1143,22 @@ def main() -> int:
         sandbox = args.sandbox or (session_meta or {}).get("sandbox_type") or "read-only"
         use_worktree = bool(args.worktree)
 
+    model = args.model
+    effort = args.effort
     if args.mode == "resume":
-        model = args.model or (session_meta or {}).get("model")
-        if not model:
-            return fail_json(
-                f"Could not determine original model for session '{args.session_id}' from local rollouts. "
-                "Pass --model explicitly (e.g. --model gpt-6.3-astra) so global config is never silently inherited."
-            )
-        if args.effort:
-            effort = args.effort
-        elif args.model is None and (session_meta or {}).get("effort") in NON_ULTRA_EFFORTS:
+        if not session_meta or not session_meta.get("model"):
+            return fail_json(f"Cannot verify that session '{args.session_id}' used {model}. Resume refused.")
+        if session_meta["model"] != model:
+            return fail_json(f"Cannot resume session using '{session_meta['model']}'. Only {model} is supported.")
+        if not effort and session_meta.get("effort") in NON_ULTRA_EFFORTS:
             effort = session_meta["effort"]
-        else:
-            effort = default_effort_for("resume", model, sandbox=sandbox)
-    else:
-        model = args.model or DEFAULT_MODEL_BY_MODE[args.mode]
-        effort = args.effort or default_effort_for(args.mode, model, sandbox=sandbox)
+    effort = effort or default_effort_for(args.mode, sandbox)
 
     if effort == "ultra":
         warnings.append(
-            "Explicit effort='ultra' requested: expect 4x-6x higher latency/quota usage and review output closely for over-reasoning."
+            "Explicit effort='ultra' requested: automatic delegation can increase usage. Check task boundaries and results."
         )
     elif effort == "persistent":
-        if model.lower().startswith(("gpt-6.2", "gpt-6.1", "gpt-6-", "gpt-5")):
-            return fail_json(
-                f"effort='persistent' is not supported by legacy model '{model}'. Use gpt-6.3-astra."
-            )
         warnings.append(
             "Explicit effort='persistent' requested: long-running autonomous mode; ensure deterministic verification checks are specified and pass a larger --timeout (default 900s) if the run needs longer."
         )
@@ -1391,13 +1373,10 @@ def main() -> int:
         if proc.stderr.strip():
             parts.append("stderr: " + proc.stderr.strip()[:500])
         error_reason = " | ".join(parts)
-        if model.startswith("gpt-6.3") and any(
-            kw in error_reason.lower()
-            for kw in ("model", "not found", "unsupported", "unknown", "invalid")
+        if "model" in error_reason.lower() and any(
+            kw in error_reason.lower() for kw in ("not found", "unsupported", "unknown", "invalid", "not available")
         ):
-            warnings.append(
-                "Model 'gpt-6.3-astra' may not be available in the local Codex CLI cache yet; run 'codex update' and check '/model'."
-            )
+            warnings.append(f"Check whether {model} and the requested effort are available in '/model'.")
 
     pre_audit = None
     if ok and isinstance(structured_result, dict) and isinstance(structured_result.get("findings"), list):

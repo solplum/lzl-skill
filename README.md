@@ -40,7 +40,7 @@
 | :--- | :--- | :--- |
 | **lzl-advisor** | 纠结某个问题“值不值得改、该改到哪一步、由谁负责”时，先帮你算清风险和边界（不动手改代码） | [目录](./skills/lzl-advisor/SKILL.md) |
 | **lzl-refactor** | 模块越改越乱想理顺架构时，先研究现状，给出一套配图推荐方案 | [目录](./skills/lzl-refactor/SKILL.md) |
-| **lzl-codex** | 需要让另一套擅长后端审核或音视频质检的助手客串“二审顾问”时使用 | [目录](./skills/lzl-codex/SKILL.md) |
+| **lzl-codex** | 在 Antigravity 中调用 Codex，比较技术方案、审查改动、排查故障或在独立工作目录中实现功能 | [使用说明](./skills/lzl-codex/README.md) |
 | **lzl-private** | 安全存好个人常用资料与密钥（独立保存在你自己的电脑和系统钥匙串里，绝不进仓库） | [目录](./skills/lzl-private/SKILL.md) |
 | **setup-tool** | 想装新工具或新技能时，自动检查环境、装好并附带一份通俗使用说明 | [目录](./skills/setup-tool/SKILL.md) |
 

@@ -40,7 +40,7 @@
 | :--- | :--- | :--- |
 | **lzl-advisor** | Weigh project trade-offs, risks, costs, and ownership boundaries before writing code | [Folder](./skills/lzl-advisor/SKILL.md) |
 | **lzl-refactor** | Study messy architecture and deliver one clear, diagrammed restructuring recommendation | [Folder](./skills/lzl-refactor/SKILL.md) |
-| **lzl-codex** | Bring in a second-opinion reviewer/advisor for backend logic or audio/video QA when requested | [Folder](./skills/lzl-codex/SKILL.md) |
+| **lzl-codex** | Call Codex from Antigravity to compare designs, review changes, diagnose bugs, or implement a task in a separate Git worktree | [Guide](./skills/lzl-codex/README.md) |
 | **lzl-private** | Store personal notes and API credentials locally in your OS keychain—completely outside repositories | [Folder](./skills/lzl-private/SKILL.md) |
 | **setup-tool** | Inspect your environment, install tools/skills cleanly, and generate plain-language manuals | [Folder](./skills/setup-tool/SKILL.md) |
 

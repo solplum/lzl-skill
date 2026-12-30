@@ -1,96 +1,63 @@
 # lzl-codex
 
-> **Cross-Family Codex CLI Subagent Orchestration & Falsification-First Second Review.**
-> 面向主会话（Gemini 4 Neon / Carbon）的 **GPT-6.3 Astra** 调度协议：全模式默认统一使用 `gpt-6.3-astra`，通过 `--effort` 档位调节成本与深度，覆盖 **1-Shot 架构顾问（`advise`）、代码/后端对抗审核（`review`）、`anything2video` 成片与 3D/游戏录屏原生音视频质检、3D/游戏与后端执行（`write`）**，并由主会话执行**去噪消化 + `pre_audit` + 控辩分离二审 + 亲自落地修复**。
+在 Antigravity 里按需调用 Codex CLI，获取独立的技术意见、排查故障，或在单独的 Git 工作目录中完成指定改动。只有明确要求 Codex 参与才会启动它。
 
----
+例如，用户报告提交订单后偶尔扣了两次库存。Antigravity 保留复现步骤和运行日志，Codex 独立检查重试与数据库事务的先后顺序。最后重放同一请求，同时核对订单数量和库存变化。
 
-## Core Design / 核心设计
+## 什么时候用哪个模型
 
-1. **仅显式触发 + 分领域边界**
-   只在用户明确点名调用 `lzl-codex` 或要求派 Codex / Astra 协助时启动；网页前端 UI 审美、视觉改稿与大仓全量重构继续留在主会话（Gemini 4）。
-2. **全路由统一 `gpt-6.3-astra`，用 `--effort` 替代换模型**
-   - **1.05M 窗口、速度 +25%、订阅额度 3x、原生音视频理解**，支持 7 档推理强度（`low` / `medium` / `high` / `xhigh` / `max`，以及显式按需开启的 `ultra` / `persistent`）。
-   - `--mode advise`（只读 1-Shot 顾问）：默认 `high`（重大架构升 `xhigh`）。
-   - `--mode review`（对抗审查 / 原生音视频质检）：默认 `high`（核心后端/并发升 `xhigh`）。
-   - `--mode diagnose`（疑难根因深挖）：默认 `xhigh`。
-   - `--mode write`（后端 / 3D / 游戏 / 脚本实现）：默认 `medium`（轻量杂活可降 `low`，复杂逻辑/3D 物理升 `high`）。
-   - 封装脚本每次**显式传 `-m` 与 `-c model_reasoning_effort=...`**，绝不静默继承 `~/.codex/config.toml` 的 `ultra` 或 `persistent`；已下线的 `Pro`/`Ultrafast` 禁止使用；`--effort persistent` 仅在用户显式要求且具备确定性自动化验收闭环时按需传入（需配合增大 `--timeout`）。
-3. **不给子代理套语气紧箍咒，主会话负责去噪拍板**
-   顺应 6.3 官方指南“少即是多”，不在 Brief 里堆砌宽泛的代码格式或说话语气规则；Codex 返回的防御性套话由主会话自行剥离，主会话替用户做判断并用干净人话交付。
-4. **短脉冲 1-Shot 铁律 + 发现归 Codex、修复归主会话**
-   - Astra 第 1 轮最强、第 10~20 轮易退化，且极善找错但不善原地修错。
-   - `--mode resume` 严格限 **1 轮**；经二审确认的 `✅` 问题与视频视觉改稿，优先由主会话亲自修复落地。
-5. **动态沙箱 + Worktree 隔离 + 四层防伪问题门禁**
-   - `advise`/`review`/`diagnose` 强制 `-s read-only`；`write` 强制 `-s workspace-write` 且 Git 仓库默认 `--worktree` 隔离并导出 `worktree.patch`。
-   - `review` 继续保留 **Brief 源头降噪 → 自证 Schema → 脚本 `pre_audit` → 控辩对抗二审（先证伪再立项）** 四层门禁。
+| 任务 | 建议选择 | 具体例子 |
+| --- | --- | --- |
+| 日常开发与迭代 | Gemini Neon | 修改搜索界面，联调接口，并在浏览器中验证不同状态 |
+| 复杂设计与长程推理 | Gemini Carbon | 设计多个服务之间的数据迁移顺序和失败恢复方案 |
+| 边界清楚、重复性高的工作 | Gemini Helium | 批量更新调用点、补充单元测试、运行构建 |
+| 需要独立判断，或有可单独验收的实现任务 | GPT-6.3 Astra | 构造并发反例、定位跨文件故障、实现并验证一个渲染模块 |
 
----
+技能沿用当前 Antigravity 会话的模型。Codex 端固定使用 `gpt-6.3-astra`，按任务调整推理强度。详见[模型分工与示例](references/model-routing.md)。
 
-## Prerequisites / 前置依赖
+## 安装
 
-- Python 3.10+
-- 已安装并登录本机 `codex` CLI，且本地模型列表已包含 `gpt-6.3-astra`（若 `/model` 中尚无 `gpt-6.3-astra`，请先运行 `codex update`）
+需要 Python 3.10 或更高版本、Git，以及已登录且可使用 GPT-6.3 Astra 的 Codex CLI。可写任务默认使用 Git 的独立工作目录（worktree），需要当前 CLI 支持 `codex exec --worktree`。
 
----
-
-## Installation / 安装
-
-从 `solplum/lzl-skill` 引入完整的 `skills/lzl-codex/` 目录（含 `references/`、`schemas/` 与 `scripts/`，不要只复制 `SKILL.md`）：
+下面是 macOS 和 Linux 的首次安装示例。从 [lzl-skill 仓库](https://github.com/solplum/lzl-skill) 根目录运行。如果使用解压后的独立技能包，请在包含 `lzl-codex/` 的目录中把第一行改为 `src=lzl-codex`。
 
 ```bash
-git clone https://github.com/solplum/lzl-skill.git /tmp/lzl-skill
-mkdir -p ~/.agents/skills
-cp -R /tmp/lzl-skill/skills/lzl-codex ~/.agents/skills/lzl-codex
-chmod +x ~/.agents/skills/lzl-codex/scripts/run_codex_subagent.py
-
-# Antigravity
-mkdir -p ~/.gemini/config/skills && ln -sfn ~/.agents/skills/lzl-codex ~/.gemini/config/skills/lzl-codex
-
-# Claude Code（可选）
-mkdir -p ~/.claude/skills && ln -sfn ~/.agents/skills/lzl-codex ~/.claude/skills/lzl-codex
+src=skills/lzl-codex
+dest="$HOME/.gemini/config/skills/lzl-codex"
+mkdir -p "$(dirname "$dest")"
+if [ -e "$dest" ] || [ -L "$dest" ]; then
+  printf '已存在安装目录，请先检查其内容或链接目标。\n'
+else
+  cp -R "$src" "$dest"
+fi
 ```
 
-> 注意：不要软链到 `~/.codex/skills/`，避免 Codex 自身加载并递归调用自己。
+已安装的用户应先确认当前目录是否为符号链接，保留本地改动后更新实际目录。请保留完整的 `references/`、`schemas/` 和 `scripts/`。
 
----
+## 第一次使用
 
-## Usage / 使用方式
-
-在主会话中直接点名触发：
-
-- *「用 lzl-codex 让 astra 当一次架构顾问，评估一下这两套方案的取舍」*
-- *「用 lzl-codex 让 astra 审一下当前未提交改动，你做完二审证伪后再修真问题」*
-- *「/lzl-codex 让 astra 用原生音视频看下 `anything2video` 刚渲染的成片 MP4，按时间戳挑毛病」*
-- *「/lzl-codex 派 codex（轻量 medium）在 worktree 里把这几个后端单测补齐」*
-
-也可直接调用封装脚本做 `--dry-run` 检查路由与参数：
+在项目目录执行下面的命令，检查将要调用的模型、权限和命令参数。`--dry-run` 不向模型发送请求，也不验证账号权限。
 
 ```bash
-python ~/.agents/skills/lzl-codex/scripts/run_codex_subagent.py \
-  --mode review \
-  --cwd /path/to/repo \
-  --diff-base main...HEAD \
-  --effort xhigh \
-  --prompt "审查当前分支相对 main 的并发与边界问题" \
-  --dry-run
+python3 "$HOME/.gemini/config/skills/lzl-codex/scripts/run_codex_subagent.py" \
+  --cwd . --mode review --dry-run \
+  --prompt "检查尚未提交的改动是否改变了接口返回格式，只读，不修改文件。"
 ```
 
----
+预期输出包含 `"model": "gpt-6.3-astra"`、`"effort": "high"` 和 `"sandbox": "read-only"`。
 
-## Directory Structure / 目录结构
+在 Antigravity 对话中可以直接这样说。
 
-```text
-skills/lzl-codex/
-├── SKILL.md                           # 触发红线、领域边界、动态档位、5 步闭环与二审协议
-├── README.md                          # 使用说明与安装指南
-├── references/
-│   ├── model-routing.md               # GPT-6.3 Astra vs Gemini 4 优势边界与 effort 分层表
-│   ├── review-triage-rubric.md        # 先证伪再立项二审手册、6 类伪问题拦截与去噪规范
-│   └── brief-templates.md             # 审查 / 挑刺 / 根因 / 编码 / 反诘 / 二审官 / 顾问(G) / 音视频质检(H) 模板
-├── schemas/
-│   ├── review-result.schema.json      # 审查结果自证 JSON Schema（含 assumptions/disproof/unverified_concerns）
-│   └── task-result.schema.json        # 诊断/编码结果严格 JSON Schema
-└── scripts/
-    └── run_codex_subagent.py          # 确定性 Codex CLI 封装脚本（含 review pre_audit 静态预审）
-```
+- “用 lzl-codex 比较两种缓存方案，说明什么条件会改变推荐。”
+- “让 Codex 审查当前改动，重点检查旧客户端是否还能使用。只审查，不修改。”
+- “用 lzl-codex 查明为什么同时提交两次表单会产生重复记录。”
+- “让 Codex 在独立工作目录里补充日期解析测试，保留公开接口。”
+- “让 Codex 检查这段录屏第 10 到 20 秒的音画同步，标出时间和证据。”
+
+## 权限与结果
+
+`advise`、`review` 和 `diagnose` 只读。`write` 可写，默认从 Git 当前提交创建独立工作目录，不包含原目录的未提交改动。`resume` 用于已有会话的一次补充追问，只接受可确认使用 GPT-6.3 Astra 的会话。
+
+运行结果保存在脚本输出的 `artifacts.output_dir` 中。阅读 `summary.json` 时，还要看实际审查结论、检查范围和未完成项。日志、补丁和会话标识可能包含项目内容或本机信息，公开分享前请先检查并脱敏。
+
+[使用规则](SKILL.md) · [任务模板](references/brief-templates.md) · [如何复核结果](references/review-triage-rubric.md)
