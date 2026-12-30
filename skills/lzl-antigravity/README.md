@@ -13,11 +13,13 @@
 
 从哪边发起请求，都先判断谁能完成并验证这一步。小任务能在当前会话直接完成时，通常不需要再调用另一个模型。
 
-本技能只调用所选的 Gemini 模型。Astra 适合直接完成任务时，留在 Codex 即可。详见[两系模型分工与档位](references/model-routing.md)、[任务示例](references/tasks.md)和[技能说明](SKILL.md)。
+本技能的单模型入口只调用所选的 Gemini 模型。Astra 适合直接完成任务时，留在 Codex 即可。详见[两系模型分工与档位](references/model-routing.md)、[任务示例](references/tasks.md)和[技能说明](SKILL.md)。
+
+还要比较到验收为止的总耗时。Helium 适合频繁短任务，Neon 适合快速迭代。若主要在等 Astra 生成结果，可以考虑 Fast。构建、渲染和反复返工往往更影响交付时间。
 
 ## 安装
 
-需要 Python 3.10 以上、Git，以及已登录的 Antigravity CLI。已在 macOS 和 `agy 1.6.5` 上测试。执行 `agy models` 检查账号可用型号。脚本依赖 [CLI 的非交互模式](https://antigravity.google/docs/cli/headless/)、结构化输出、会话级权限和 `--no-server`，本机参数以 `agy --help` 为准。
+需要 Python 3.10 以上、Git，以及已登录的 Antigravity CLI。已在 macOS 和 `agy 1.6.5` 上测试。执行 `agy models` 检查账号可用型号。单模型脚本依赖 [CLI 的非交互模式](https://antigravity.google/docs/cli/headless/)、结构化输出、会话级权限和 `--no-server`，本机参数以 `agy --help` 为准。
 
 从包含 `skills/lzl-antigravity/` 的仓库根目录运行以下命令。若使用独立压缩包，请在解压目录将第一行改为 `src=lzl-antigravity`。
 
@@ -36,7 +38,11 @@ fi
 
 > 用 $lzl-antigravity 让 Neon 只读审查我指定的搜索组件和测试。重点检查连续搜索时是否会显示旧结果。由 Codex 复核，先不改代码。
 
-## 先预览，再执行
+## 原生多代理协作
+
+授权后可从 Codex 发起和跟踪 Antigravity 的 Boost、Swarm 和 Teamwork。使用单独的 `coordination.py` 入口，需要 tmux。支持查看进度、切换 Swarm 面板、处理 Teamwork 访谈和结束会话。入口模型不能保证所有成员使用同一型号。详见[协作任务指南](references/coordination.md)。
+
+## 单模型调用预览
 
 在项目根目录运行。下面的预览不会启动模型，也不会写入项目。
 
@@ -64,7 +70,7 @@ python3 "$runner" --mode resume --cwd . --resume-from "$summary_file" \
 
 最后一条命令中的 `summary_file` 是首次调用输出的本地报告路径。只续接可信的成功记录，最多追问一次。不会继承临时测试授权。
 
-## 数据、权限和验证
+## 单模型调用的数据、权限和验证
 
 - **只读模式**使用单独的临时目录。用 `--file` 明确选择文件，或用 `--diff` 提供 `--cwd` 内相对 HEAD 的已跟踪变更。`--diff-base main...HEAD` 用于比较分支。差异不包含未跟踪文件。先检查是否含敏感内容。脚本要求禁止文件写入、终端命令和外部工具，结束时比较输入文件的校验值。
 - **写入模式**创建基于当前提交的 Git worktree，模型可读取该提交的项目文件。运行前确认可以共享这些内容。未提交改动不随工作目录复制，任务独立时可显式用 `--from-head`。每个允许修改的文件传一次 `--allow`。脚本事后检查 Git 可见的改动，不能阻止编辑动作，也不能检查全部被 Git 忽略的文件。仅在可信项目中运行。

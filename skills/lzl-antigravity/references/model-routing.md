@@ -15,6 +15,21 @@
 | [Gemini Neon](https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/) · Antigravity | 目标基本明确，需要快速往返代码、页面和接口。适合跨文件调试、常规重构、界面迭代和检查已有改动 | 静态截图无法证明请求时序。若要跨模块复现问题并持续验证修复，考虑 Astra。若仍在权衡状态模型，考虑 Carbon |
 | [Gemini Helium](https://antigravity.google/blog/gemini-helium-in-google-antigravity/) · Antigravity | 已有正确样例、清晰规则和可重复的检查。适合批量更新调用点、按表补测试、编写小脚本 | 调用点语义不同，或连正确结果都还需判断时，先由 Neon 查清差异，必要时请 Carbon 或 Astra 分析关键例外 |
 
+## 速度要看多久能得到可用结果
+
+先满足准确性、权限和验收要求，再比较等待时间。估计准备材料、模型思考与生成、工具运行、排队、复核和返工各花多久。需要用户等下一步操作时优先缩短反馈时间，后台批量任务更关注全部通过需要多久和消耗多少额度。不要凭单次回复速度给四个模型排固定名次。
+
+| 主要耗时 | 优先考虑 | 什么时候换选择 |
+| --- | --- | --- |
+| 大量短回合、明确的局部检查或重复编辑 | Helium，适合高频执行。按既有样例核对十几个文件可从 `medium` 开始 | 只有一处小改动时，当前会话直接做可能更快。要反复解释上下游语义时，改由 Neon 调试 |
+| 在页面、接口和代码之间连续迭代 | Neon，兼顾反馈速度和多文件处理 | 已在 Astra 中掌握完整复现，切换要重新传材料时，保留 Astra 并考虑 Fast |
+| 必须保持 Astra 的推理深度，用户正在等待代码或分析结果 | 考虑 [Astra Fast](https://learn.chatgpt.com/docs/agent-configuration/speed)，同一模型加快生成，保持原有推理强度 | 可能多用额度。若主要时间花在构建、渲染、网络或人工确认上，加速生成收益有限 |
+| 错一次就需要重做迁移或大量返工 | 先用 Carbon 推演关键约束，或用已有可执行环境的 Astra 验证最危险的假设 | 有明确反例和测试后，再选能快速完成修改的一方。不要为了首条回复快而省掉关键检查 |
+
+**同一项修复的选择。** 如果主要在等 Astra 生成补丁，且允许增加用量，可保留原推理强度请求 Fast。如果每轮要等很久的是构建，优先跑能直接验证假设的定向测试，最后仍做完整验收。比较速度时，记录相同输入从发起到验收的实际耗时、返工次数和用量，区分实测与预估。
+
+**Fast 的入口。** Codex 交互会话可查看速度选项。[CLI 的 `/fast`](https://learn.chatgpt.com/docs/agent-configuration/speed) 会切换并保存偏好，使用前先看当前状态。仅需为一次新任务请求 Fast 时，`lzl-codex` 可传 `--service-tier fast`。省略参数沿用 CLI 配置，不能推断是标准速度。[`service_tier` 的 `fast` 可映射为 `priority`](https://learn.chatgpt.com/docs/config-file/config-reference)。请求记录不能证明服务端实际采用的速度。不要因用户说“快点”擅自更改持续设置或增加预算。
+
 ## 同一需求，什么时候改选另一个模型
 
 | 当前要解决的问题 | 谁主做，为什么 | 什么结果能决定下一步 |
@@ -47,7 +62,7 @@
 
 - **从 Antigravity 用 `lzl-codex`** 只能启动 `gpt-6.3-astra`。若 Gemini 更合适，说明理由并核对当前实际执行者。[Orchestrator](https://antigravity.google/docs/models/) 的规划和执行可能由不同模型承担。`agy models` 只列出可选型号。
 - **从 Codex 用 `lzl-antigravity`** 只在确定要请 Gemini 参与后才选择 `--model`。先选模型，再按工作选 `--mode`。同样是 `review`，审查迁移能否回滚可指定 `--model carbon`，常规改动可用 `--model neon`，按既定清单核对可用 `--model helium`。
-- 两个脚本都不会替换正在运行的主会话模型。分清推荐的模型、用户指定的模型和实际运行的模型。无法确认时明确说明。不自动切换型号，不让受委派的助手再调回另一边。
+- 两个单模型脚本都不会替换正在运行的主会话模型。分清推荐的模型、用户指定的模型和实际运行的模型。无法确认时明确说明。不自动切换型号，不让受委派的助手再调回另一边。
 
 ### 推理强度
 
