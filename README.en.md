@@ -8,7 +8,7 @@
 
 <img src="./assets/hero.jpg" alt="lzl-skill Artisan Cabinet of Curiosities" width="880" />
 
-**A curated collection of practical skills for everyday AI assistants—covering fine-art image direction, code review, weekly reporting, Git safety, memory maintenance, and classical cultural tools. Clone one repo for all 26 lightweight skills, or explore the flagship standalone projects.**
+**A curated collection of practical skills for everyday AI assistants—covering fine-art image direction, code review, weekly reporting, Git safety, memory maintenance, and classical cultural tools. Clone one repo for all 23 lightweight skills, or explore the flagship standalone projects.**
 
 </div>
 
@@ -31,7 +31,7 @@
 | :--- | :--- | :--- |
 | **QA &amp; Verification (4-in-1)** | `lzl-logic-review`, `lzl-testplan`, `lzl-run-all`, `lzl-visual-compare` | [dev-qa-skills](https://github.com/solplum/dev-qa-skills) · Mirrored here |
 | **Reporting &amp; Handoffs (5-in-1)** | `lzl-worklog`, `lzl-alllog`, `change-report`, `lzl-changelog`, `lzl-excel` | [log-skill](https://github.com/solplum/log-skill) · Mirrored here |
-| **Calm Git Workflows (4-in-1)** | `git-record`, `git-push`, `git-sync`, `lzl-merge` | [agent-git-workflow-skills](https://github.com/solplum/agent-git-workflow-skills) · Mirrored here |
+| **Git Branch Integration** | `lzl-merge` (coverage-aware local branch &amp; feature integration) | [agent-git-workflow-skills](https://github.com/solplum/agent-git-workflow-skills) · Mirrored here |
 | **Memory &amp; Maintenance (4+1)** | `weaver-自我迭代`, `memory-keeper`, `file-tidy`, `debug-architect`, `skill-optimizer` | [weaver-evolve](https://github.com/solplum/weaver-evolve) · Mirrored here |
 
 ### 3. Decision Advisors, Vault &amp; Cross-Agent Helpers
@@ -67,9 +67,9 @@
 <details>
 <summary>Installation &amp; Sync Tools (click to expand)</summary>
 
-### Install All 26 Skills at Once
+### Install All 23 Skills at Once
 
-All 26 skills in `skills/` follow the open `SKILL.md` standard (Claude Code, Codex, Antigravity, ZCode, and compatible tools):
+All 23 skills in `skills/` follow the open `SKILL.md` standard (Claude Code, Codex, Antigravity, ZCode, and compatible tools):
 
 ```bash
 git clone https://github.com/solplum/lzl-skill.git

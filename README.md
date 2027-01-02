@@ -8,7 +8,7 @@
 
 <img src="./assets/hero.jpg" alt="lzl-skill 阳光木质百宝柜" width="880" />
 
-**一套帮你把零散经验变成顺手能力的 AI 技能合集——从画画、做视频、改界面，到代码审查、周报汇报、日常记忆和传统文化探索，拉一个仓库就配齐全部 26 项轻量技能，同时连接各独立旗舰项目。**
+**一套帮你把零散经验变成顺手能力的 AI 技能合集——从画画、做视频、改界面，到代码审查、周报汇报、日常记忆和传统文化探索，拉一个仓库就配齐全部 23 项轻量技能，同时连接各独立旗舰项目。**
 
 </div>
 
@@ -31,7 +31,7 @@
 | :--- | :--- | :--- |
 | **开发质检四合一** | `lzl-logic-review`（审逻辑）、`lzl-testplan`（定方案）、`lzl-run-all`（全流程实测）、`lzl-visual-compare`（改前改后对照图） | [dev-qa-skills](https://github.com/solplum/dev-qa-skills) · 本仓均有同步 |
 | **工作流汇报五合一** | `lzl-worklog`（周报）、`lzl-alllog`（简历素材）、`change-report`（变更说明）、`lzl-changelog`（交接表）、`lzl-excel`（交付表格） | [log-skill](https://github.com/solplum/log-skill) · 本仓均有同步 |
-| **Git 日常四件套** | `git-record`（本地留痕）、`git-push`（防泄漏推送）、`git-sync`（主干对齐）、`lzl-merge`（分支合并） | [agent-git-workflow-skills](https://github.com/solplum/agent-git-workflow-skills) · 本仓均有同步 |
+| **Git 分支合并** | `lzl-merge`（分叉分支本地代码与功能整合、语义冲突核对） | [agent-git-workflow-skills](https://github.com/solplum/agent-git-workflow-skills) · 本仓已同步 |
 | **记忆与自进化四件套** | `weaver-自我迭代`、`memory-keeper`、`file-tidy`、`debug-architect`（外加 `skill-optimizer`） | [weaver-evolve](https://github.com/solplum/weaver-evolve) · 本仓均有同步 |
 
 ### 3. 决策顾问、资料管家与跨模型协作
@@ -69,9 +69,9 @@
 <details>
 <summary>安装方式与同步维护说明（点击展开）</summary>
 
-### 一次拉取全部 26 项技能
+### 一次拉取全部 23 项技能
 
-本仓库 `skills/` 目录下包含全部 26 项轻量技能与独立仓库的同步副本，兼容 Claude Code、Codex、Antigravity、ZCode 等遵循 `SKILL.md` 规范的环境：
+本仓库 `skills/` 目录下包含全部 23 项轻量技能与独立仓库的同步副本，兼容 Claude Code、Codex、Antigravity、ZCode 等遵循 `SKILL.md` 规范的环境：
 
 ```bash
 git clone https://github.com/solplum/lzl-skill.git
