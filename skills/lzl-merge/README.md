@@ -4,7 +4,7 @@
 
 主要用于把主干更新合入自己的功能分支，也支持整合协作分支、接手已有 merge 冲突。先检查内容是否已覆盖；确需整合时，可以“以一边的现有代码为基础，补入另一边的功能和修复”，也可以“合并两边改动，再处理重叠和冲突”。用户未指定时，AI 结合实际分支解释差别、给出推荐理由，等用户选择后执行；已指定则不重复询问，也可明确授权自动判断并执行。提交历史不强求线性。
 
-本技能统一维护在 [agent-git-workflow-skills/lzl-merge](https://github.com/solplum/agent-git-workflow-skills/tree/codex/publish-skills/lzl-merge)，通用技能目录 [lzl-skill](https://github.com/solplum/lzl-skill) 提供索引。
+本技能统一维护在 [agent-git-workflow-skills/lzl-merge](https://github.com/solplum/agent-git-workflow-skills/tree/main/lzl-merge)，通用技能目录 [lzl-skill](https://github.com/solplum/lzl-skill) 提供索引。
 
 ## 使用
 
